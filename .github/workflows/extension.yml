@@ -1,0 +1,20 @@
+name: Chrome extension
+
+on:
+  push:
+    branches: [main]
+    paths: ["extension/**", "tests/**", "package.json", ".github/workflows/extension.yml"]
+  pull_request:
+    paths: ["extension/**", "tests/**", "package.json", ".github/workflows/extension.yml"]
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test

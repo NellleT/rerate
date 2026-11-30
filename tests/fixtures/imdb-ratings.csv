@@ -1,0 +1,8 @@
+Const,Your Rating,Date Rated,Title,Original Title,URL,Title Type,IMDb Rating,Runtime (mins),Year,Genres,Num Votes,Release Date,Directors
+tt0111161,10,2024-05-01,The Shawshank Redemption,The Shawshank Redemption,https://www.imdb.com/title/tt0111161,Movie,9.3,142,1994,Drama,3000000,1994-09-23,Frank Darabont
+tt0903747,9,2024-05-02,Breaking Bad,Breaking Bad,https://www.imdb.com/title/tt0903747,TV Series,9.5,49,2008,"Crime, Drama, Thriller",2200000,2008-01-20,
+tt7366338,8,2024-05-03,Chernobyl,Chernobyl,https://www.imdb.com/title/tt7366338,TV Mini Series,9.3,330,2019,"Drama, History",900000,2019-05-06,
+tt0959621,10,2024-05-04,Ozymandias,Ozymandias,https://www.imdb.com/title/tt2301451,TV Episode,10,47,2013,"Crime, Drama",250000,2013-09-15,Rian Johnson
+tt0118799,7,2024-05-05,"Life Is Beautiful","La vita è bella",https://www.imdb.com/title/tt0118799,Movie,8.6,116,1997,"Comedy, Drama",780000,1997-12-20,Roberto Benigni
+tt1375666,1,2024-05-06,Inception,Inception,https://www.imdb.com/title/tt1375666,Movie,8.8,148,2010,"Action, Sci-Fi",2600000,2010-07-16,Christopher Nolan
+tt0000000,,2024-05-07,No rating,No rating,https://www.imdb.com/title/tt0000000,Movie,,,2000,,,,

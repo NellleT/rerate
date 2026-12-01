@@ -245,7 +245,7 @@
 				};
 			};
 			buildConfigurationList = 5E0000000000000000000030 /* Build configuration list for PBXProject "Rerate" */;
-			developmentRegion = ru;
+			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				ru,

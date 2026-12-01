@@ -12,20 +12,22 @@ struct ReviewStep: View {
 
         Card(step: 3) {
             Heading(n == 0
-                ? "Нечего переносить"
-                : "\(Words.ratings(n)) \(Words.form(n, "готова", "готовы", "готовы")) к переносу")
-            Subtitle(toIMDb ? "Каждая оценка умножается на 2: ★★★½ → 7." : "Каждая оценка делится на 2: 7 → ★★★½.")
+                ? tr("Нечего переносить", "Nothing to move")
+                : tr("\(Words.ratings(n)) \(Words.form(n, "готова", "готовы", "готовы")) к переносу", "\(Words.ratings(n)) ready to move"))
+            Subtitle(toIMDb
+                ? tr("Каждая оценка умножается на 2: ★★★½ → 7.", "Every rating is doubled: ★★★½ → 7.")
+                : tr("Каждая оценка делится на 2: 7 → ★★★½.", "Every rating is halved: 7 → ★★★½."))
 
             VStack(alignment: .leading, spacing: 12) {
                 if toIMDb {
-                    OptionRow(title: "Не перезаписывать оценки IMDb", isOn: model.keepExistingRatings) {
+                    OptionRow(title: tr("Не перезаписывать оценки IMDb", "Don’t overwrite IMDb ratings"), isOn: model.keepExistingRatings) {
                         model.keepExistingRatings.toggle()
                     }
                 } else if counts.films > 0 && counts.series > 0 {
-                    OptionRow(title: "Фильмы", count: counts.films, isOn: model.includeFilms) {
+                    OptionRow(title: tr("Фильмы", "Films"), count: counts.films, isOn: model.includeFilms) {
                         model.includeFilms.toggle()
                     }
-                    OptionRow(title: "Сериалы", count: counts.series, isOn: model.includeSeries) {
+                    OptionRow(title: tr("Сериалы", "TV shows"), count: counts.series, isOn: model.includeSeries) {
                         model.includeSeries.toggle()
                     }
                 }
@@ -42,15 +44,15 @@ struct ReviewStep: View {
             PreviewList(titles: titles, toIMDb: toIMDb)
 
             Footer {
-                Button("Назад") { model.go(to: .file) }
+                Button(tr("Назад", "Back")) { model.go(to: .file) }
                     .buttonStyle(LinkButtonStyle())
             } trailing: {
                 if toIMDb {
-                    Button("Перенести") { model.startTransfer() }
+                    Button(tr("Перенести", "Move ratings")) { model.startTransfer() }
                         .buttonStyle(PrimaryButtonStyle())
                         .disabled(n == 0)
                 } else {
-                    Button("Сохранить файл") { model.makeLetterboxdFiles() }
+                    Button(tr("Сохранить файл", "Save file")) { model.makeLetterboxdFiles() }
                         .buttonStyle(PrimaryButtonStyle())
                         .disabled(n == 0)
                 }
@@ -60,14 +62,23 @@ struct ReviewStep: View {
 
     private func hint(toIMDb: Bool, counts: (films: Int, series: Int, other: Int)) -> String? {
         if toIMDb {
-            return "Если на IMDb уже стоит другая оценка, мы её не тронем. Снимите галочку, чтобы главной была оценка с Letterboxd."
+            return tr(
+                "Если на IMDb уже стоит другая оценка, мы её не тронем. Снимите галочку, чтобы главной была оценка с Letterboxd.",
+                "If IMDb already has a different rating, it’s left alone. Uncheck this to make the Letterboxd rating win."
+            )
         }
         var lines: [String] = []
         if counts.series > 0 && model.includeSeries {
-            lines.append("Letterboxd знает не все сериалы — ненайденные он покажет при импорте.")
+            lines.append(tr(
+                "Letterboxd знает не все сериалы — ненайденные он покажет при импорте.",
+                "Letterboxd doesn’t have every TV show; it lists the ones it can’t find during import."
+            ))
         }
         if counts.other > 0 {
-            lines.append("Эпизоды и игры пропустим: на Letterboxd их нет (\(counts.other)).")
+            lines.append(tr(
+                "Эпизоды и игры пропустим: на Letterboxd их нет (\(counts.other)).",
+                "Episodes and games are skipped: Letterboxd doesn’t have them (\(counts.other))."
+            ))
         }
         return lines.isEmpty ? nil : lines.joined(separator: " ")
     }
@@ -89,7 +100,7 @@ private struct PreviewList: View {
                         Divider().overlay(Palette.line)
                     }
                     if titles.count > Self.limit {
-                        Text("и ещё \(titles.count - Self.limit)")
+                        Text(tr("и ещё \(titles.count - Self.limit)", "and \(titles.count - Self.limit) more"))
                             .font(.system(size: 13))
                             .foregroundStyle(Palette.faint)
                             .padding(.vertical, 10)

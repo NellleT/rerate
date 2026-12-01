@@ -21,14 +21,14 @@ struct IMDbSignInSheet: View {
                 }
             }
             .ignoresSafeArea(edges: .bottom)
-            .navigationTitle("Вход в IMDb")
+            .navigationTitle(tr("Вход в IMDb", "Sign in to IMDb"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Отмена") { dismiss() }
+                    Button(tr("Отмена", "Cancel")) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Готово") { Task { await check(quietly: false) } }
+                    Button(tr("Готово", "Done")) { Task { await check(quietly: false) } }
                         .disabled(isChecking)
                 }
             }
@@ -52,7 +52,10 @@ struct IMDbSignInSheet: View {
             model.signedIn()
         } catch {
             if !quietly {
-                hint = "Похоже, вход ещё не завершён. Войдите через e-mail IMDb, Amazon или Apple: вход через Google во встроенном браузере Google не пускает."
+                hint = tr(
+                    "Похоже, вход ещё не завершён. Войдите через e-mail IMDb, Amazon или Apple: вход через Google во встроенном браузере Google не пускает.",
+                    "Looks like you’re not signed in yet. Use your IMDb email, Amazon or Apple: Google doesn’t allow signing in from browsers built into apps."
+                )
             }
         }
     }

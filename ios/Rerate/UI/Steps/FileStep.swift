@@ -10,10 +10,16 @@ struct FileStep: View {
         let toIMDb = model.direction == .toIMDb
 
         Card(step: 2) {
-            Heading(toIMDb ? "Загрузите экспорт Letterboxd" : "Загрузите экспорт IMDb")
+            Heading(toIMDb ? tr("Загрузите экспорт Letterboxd", "Upload your Letterboxd export") : tr("Загрузите экспорт IMDb", "Upload your IMDb export"))
             Subtitle(toIMDb
-                ? "На Letterboxd откройте [Settings → Data](https://letterboxd.com/settings/data/) и нажмите Export your data. Подойдёт весь ZIP или ratings.csv из него."
-                : "На IMDb откройте [Your ratings](https://www.imdb.com/list/ratings/) и нажмите Export. Готовый CSV появится в разделе Exports — сохраните его в Файлы.")
+                ? tr(
+                    "На Letterboxd откройте [Settings → Data](https://letterboxd.com/settings/data/) и нажмите Export your data. Подойдёт весь ZIP или ratings.csv из него.",
+                    "On Letterboxd, open [Settings → Data](https://letterboxd.com/settings/data/) and choose Export your data. The whole ZIP works, or just ratings.csv from it."
+                )
+                : tr(
+                    "На IMDb откройте [Your ratings](https://www.imdb.com/list/ratings/) и нажмите Export. Готовый CSV появится в разделе Exports — сохраните его в Файлы.",
+                    "On IMDb, open [Your ratings](https://www.imdb.com/list/ratings/) and choose Export. When the CSV shows up under Exports, save it to Files."
+                ))
 
             Button { isPicking = true } label: {
                 FileBox(
@@ -33,10 +39,10 @@ struct FileStep: View {
             }
 
             Footer {
-                Button("Назад") { model.go(to: .direction) }
+                Button(tr("Назад", "Back")) { model.go(to: .direction) }
                     .buttonStyle(LinkButtonStyle())
             } trailing: {
-                Button("Далее") { model.go(to: .review) }
+                Button(tr("Далее", "Next")) { model.go(to: .review) }
                     .buttonStyle(PrimaryButtonStyle())
                     .disabled(model.export == nil || model.isReading)
             }
@@ -47,14 +53,16 @@ struct FileStep: View {
     }
 
     private var titleText: String {
-        if model.isReading { return "Читаем файл…" }
+        if model.isReading { return tr("Читаем файл…", "Reading the file…") }
         if model.export != nil { return model.fileName }
-        return "Выбрать файл"
+        return tr("Выбрать файл", "Choose a file")
     }
 
     private func detailText(toIMDb: Bool) -> String {
-        if let export = model.export { return "\(Words.ratings(export.titles.count)) · выбрать другой" }
-        return toIMDb ? "ZIP или CSV из приложения Файлы" : "CSV из приложения Файлы"
+        if let export = model.export { return "\(Words.ratings(export.titles.count)) · \(tr("выбрать другой", "choose another"))" }
+        return toIMDb
+            ? tr("ZIP или CSV из приложения Файлы", "ZIP or CSV from the Files app")
+            : tr("CSV из приложения Файлы", "CSV from the Files app")
     }
 }
 

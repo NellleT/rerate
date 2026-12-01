@@ -192,7 +192,7 @@ struct ToastView: View {
                     .background(Palette.wash, in: Circle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Закрыть")
+            .accessibilityLabel(tr("Закрыть", "Close"))
         }
         .padding(.leading, 18)
         .padding(.trailing, 14)

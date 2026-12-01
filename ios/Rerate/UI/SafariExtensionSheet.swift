@@ -7,16 +7,28 @@ struct SafariExtensionSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     private let steps = [
-        "Откройте **Настройки → Приложения → Safari → Расширения** (на iOS 17: **Настройки → Safari → Расширения**).",
-        "Выберите **Rerate**, включите его и в разделе «Разрешения» поставьте **«Разрешить»** для «Других веб-сайтов».",
-        "В Safari нажмите на значок **«аА»** или **⧉** в адресной строке и выберите **Rerate**. Перенос откроется в новой вкладке.",
+        tr(
+            "Откройте **Настройки → Приложения → Safari → Расширения** (на iOS 17: **Настройки → Safari → Расширения**).",
+            "Open **Settings → Apps → Safari → Extensions** (on iOS 17: **Settings → Safari → Extensions**)."
+        ),
+        tr(
+            "Выберите **Rerate**, включите его и в разделе «Разрешения» поставьте **«Разрешить»** для «Других веб-сайтов».",
+            "Choose **Rerate**, turn it on, and under Permissions set **Other Websites** to **Allow**."
+        ),
+        tr(
+            "В Safari нажмите на значок **«аА»** или **⧉** в адресной строке и выберите **Rerate**. Перенос откроется в новой вкладке.",
+            "In Safari, tap **“aA”** or **⧉** in the address bar and choose **Rerate**. It opens in a new tab."
+        ),
     ]
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    Text("То же самое, что в приложении, только прямо в Safari. Расширение пользуется входом на imdb.com, который уже есть в Safari, поэтому там работает и вход через Google.")
+                    Text(tr(
+                        "То же самое, что в приложении, только прямо в Safari. Расширение пользуется входом на imdb.com, который уже есть в Safari, поэтому там работает и вход через Google.",
+                        "The same as the app, right in Safari. The extension uses the imdb.com sign-in you already have in Safari, so signing in with Google works there too."
+                    ))
                         .font(.system(size: 14))
                         .foregroundStyle(Palette.muted)
                         .fixedSize(horizontal: false, vertical: true)
@@ -35,7 +47,10 @@ struct SafariExtensionSheet: View {
                         }
                     }
 
-                    Note("Пока идёт перенос, не уходите с вкладки Rerate: в фоне откроется вкладка IMDb, через неё ставятся оценки. Она закроется сама.")
+                    Note(tr(
+                        "Пока идёт перенос, не уходите с вкладки Rerate: в фоне откроется вкладка IMDb, через неё ставятся оценки. Она закроется сама.",
+                        "Stay on the Rerate tab while ratings are moving: an IMDb tab opens in the background to set them and closes by itself."
+                    ))
                         .padding(.top, 6)
                 }
                 .padding(24)
@@ -43,11 +58,11 @@ struct SafariExtensionSheet: View {
                 .frame(maxWidth: .infinity)
             }
             .background(Palette.background.ignoresSafeArea())
-            .navigationTitle("Расширение для Safari")
+            .navigationTitle(tr("Расширение для Safari", "Safari extension"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Готово") { dismiss() }
+                    Button(tr("Готово", "Done")) { dismiss() }
                 }
             }
         }

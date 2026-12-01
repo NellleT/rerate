@@ -122,18 +122,18 @@ final class AppModel {
             do {
                 // Parsing a big export takes a moment: do it off the main thread.
                 let file = try await Task.detached(priority: .userInitiated) { try ExportReader.read(url) }.value
-                guard !file.titles.isEmpty else { throw ReadError("В файле не нашлось ни одной оценки.") }
+                guard !file.titles.isEmpty else { throw ReadError(tr("В файле не нашлось ни одной оценки.", "There are no ratings in this file.")) }
 
                 // Picked the "wrong" site's file? Just flip the direction for the user.
                 if file.source != expectedSource {
                     direction = file.source == .imdb ? .toLetterboxd : .toIMDb
                     show(Toast(text: file.source == .imdb
-                        ? "Это экспорт IMDb — переключили направление: из IMDb в Letterboxd."
-                        : "Это экспорт Letterboxd — переключили направление: из Letterboxd в IMDb."))
+                        ? tr("Это экспорт IMDb — переключили направление: из IMDb в Letterboxd.", "That’s an IMDb export, so the direction is now IMDb → Letterboxd.")
+                        : tr("Это экспорт Letterboxd — переключили направление: из Letterboxd в IMDb.", "That’s a Letterboxd export, so the direction is now Letterboxd → IMDb.")))
                 }
                 export = file
             } catch {
-                readError = (error as? ReadError)?.message ?? "Не удалось прочитать файл."
+                readError = (error as? ReadError)?.message ?? tr("Не удалось прочитать файл.", "Couldn’t read the file.")
                 fileName = ""
             }
             isReading = false
@@ -170,7 +170,7 @@ final class AppModel {
                 await resolver.save()
                 transfer = .finished(report)
                 if !report.stopped {
-                    celebrate(report.rated + report.unchanged, "— оценки уже на IMDb.")
+                    celebrate(report.rated + report.unchanged, tr("— оценки уже на IMDb.", "— now rated on IMDb."))
                 }
             } catch IMDbError.signedOut {
                 transfer = .needsSignIn
@@ -201,7 +201,7 @@ final class AppModel {
             return SavedFile(file: file, url: url)
         }
         step = .finish
-        celebrate(titles, "— файл для Letterboxd готов.")
+        celebrate(titles, tr("— файл для Letterboxd готов.", "— ready for Letterboxd."))
     }
 
     // MARK: - Toast

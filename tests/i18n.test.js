@@ -97,3 +97,72 @@ test('i18n: manifests and the Safari popup only use messages both _locales have'
   assert.ok(used.length >= 4);
   for (const key of used) assert.ok(en[key] && ru[key], `${key} is missing from _locales`);
 });
+
+// ── The iOS app ────────────────────────────────────────
+// Swift has no t(): each text is tr("по-русски", "in English") in place.
+// These checks read the Swift sources: every tr() has an English half, and no
+// Russian is left outside tr() and the plural tables in Words.swift.
+
+/** Index of the closing quote of the Swift string literal opening at `i`; skips \(…) with nested strings. */
+function skipSwiftString(src, i) {
+  for (let j = i + 1; j < src.length; j++) {
+    if (src[j] === '\\' && src[j + 1] === '(') {
+      let depth = 0;
+      for (j += 1; j < src.length; j++) {
+        if (src[j] === '"') j = skipSwiftString(src, j);
+        else if (src[j] === '(') depth++;
+        else if (src[j] === ')' && --depth === 0) break;
+      }
+    } else if (src[j] === '\\') j++;
+    else if (src[j] === '"') return j;
+  }
+  throw new Error(`Unterminated string at ${i}`);
+}
+
+/** Top-level arguments of the call whose `(` is at `open`, and where the call ends. */
+function swiftCallArgs(src, open) {
+  const args = [];
+  let depth = 0;
+  let start = open + 1;
+  for (let i = open + 1; i < src.length; i++) {
+    const c = src[i];
+    if (c === '"') i = skipSwiftString(src, i);
+    else if (c === '(') depth++;
+    else if (c === ')' && depth-- === 0) return { args: [...args, src.slice(start, i)], end: i };
+    else if (c === ',' && depth === 0) {
+      args.push(src.slice(start, i));
+      start = i + 1;
+    }
+  }
+  throw new Error(`Unbalanced call at ${open}`);
+}
+
+test('ios: every text has an English version, nothing Russian outside tr()', () => {
+  const dir = join(root, 'ios/Rerate');
+  const files = readdirSync(dir, { recursive: true }).filter((f) => f.endsWith('.swift'));
+  let calls = 0;
+
+  for (const file of files) {
+    let src = readFileSync(join(dir, file), 'utf8');
+    // tr(ru, en) and the Russian plural tables: count(n, ru: (…), en: (…))
+    for (const match of [...src.matchAll(/(?<!func )\b(tr|count)\(/g)].reverse()) {
+      const open = match.index + match[0].length - 1;
+      const { args, end } = swiftCallArgs(src, open);
+      if (match[1] === 'tr') {
+        calls++;
+        assert.ok(args.length >= 2, `${file}: tr() needs Russian and English`);
+        assert.notEqual(args[0].trim(), args[1].trim(), `${file}: tr() with the same text twice: ${args[0]}`);
+        assert.doesNotMatch(args[1], CYRILLIC, `${file}: English half of tr() has Russian in it: ${args[1]}`);
+      } else if (!args.some((a) => a.trim().startsWith('ru:'))) {
+        continue;
+      }
+      src = src.slice(0, match.index) + ' '.repeat(end + 1 - match.index) + src.slice(end + 1);
+    }
+
+    src.split('\n').forEach((line, i) => {
+      if (line.trim().startsWith('//')) return;
+      assert.doesNotMatch(line, CYRILLIC, `${file}:${i + 1} has Russian outside tr()`);
+    });
+  }
+  assert.ok(calls > 80, `only ${calls} tr() calls found`);
+});

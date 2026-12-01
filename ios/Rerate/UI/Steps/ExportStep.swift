@@ -9,10 +9,16 @@ struct ExportStep: View {
         let files = model.savedFiles
 
         Card(step: 4) {
-            Heading(files.count > 1 ? "Файлы готовы" : "Файл готов")
+            Heading(files.count > 1 ? tr("Файлы готовы", "Your files are ready") : tr("Файл готов", "Your file is ready"))
             Subtitle(files.count > 1
-                ? "У Letterboxd лимит 1 МБ на файл, поэтому получилось \(Words.plural(files.count, "часть", "части", "частей")). Сохраните их в Файлы и загрузите по очереди."
-                : "Сохраните его в Файлы и загрузите на странице импорта Letterboxd. Перед сохранением там будет видно, что нашлось.")
+                ? tr(
+                    "У Letterboxd лимит 1 МБ на файл, поэтому получилось \(Words.parts(files.count)). Сохраните их в Файлы и загрузите по очереди.",
+                    "Letterboxd takes files up to 1 MB, so this is split into \(Words.parts(files.count)). Save them to Files and upload them one at a time."
+                )
+                : tr(
+                    "Сохраните его в Файлы и загрузите на странице импорта Letterboxd. Перед сохранением там будет видно, что нашлось.",
+                    "Save it to Files and upload it on Letterboxd’s import page. You’ll see what matched before anything is saved."
+                ))
 
             VStack(spacing: 8) {
                 ForEach(files) { saved in
@@ -27,7 +33,7 @@ struct ExportStep: View {
                         }
                         Spacer()
                         ShareLink(item: saved.url) {
-                            Text("Сохранить")
+                            Text(tr("Сохранить", "Save"))
                                 .font(.system(size: 14, weight: .semibold))
                                 .underline()
                                 .foregroundStyle(Palette.link)
@@ -42,10 +48,10 @@ struct ExportStep: View {
             }
 
             Footer {
-                Button("Начать заново") { model.restart() }
+                Button(tr("Начать заново", "Start over")) { model.restart() }
                     .buttonStyle(LinkButtonStyle())
             } trailing: {
-                Button("Открыть импорт") { openURL(URL(string: "https://letterboxd.com/import/")!) }
+                Button(tr("Открыть импорт", "Open import")) { openURL(URL(string: "https://letterboxd.com/import/")!) }
                     .buttonStyle(PrimaryButtonStyle())
             }
         }

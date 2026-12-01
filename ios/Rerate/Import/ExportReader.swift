@@ -24,7 +24,7 @@ enum ExportReader {
         let granted = url.startAccessingSecurityScopedResource()
         defer { if granted { url.stopAccessingSecurityScopedResource() } }
 
-        guard let data = try? Data(contentsOf: url) else { throw ReadError("Не удалось открыть файл.") }
+        guard let data = try? Data(contentsOf: url) else { throw ReadError(tr("Не удалось открыть файл.", "Couldn’t open the file.")) }
         return try read(data)
     }
 
@@ -48,15 +48,15 @@ enum ExportReader {
             return ExportFile(source: .imdb, titles: imdbTitles(table.rows))
         }
         if has.contains("Const") {
-            throw ReadError("В этом списке IMDb нет ваших оценок. Нужен экспорт со страницы Your ratings.")
+            throw ReadError(tr("В этом списке IMDb нет ваших оценок. Нужен экспорт со страницы Your ratings.", "This IMDb list has none of your ratings. Export from the Your ratings page instead."))
         }
         if has.contains("Letterboxd URI") && has.contains("Rating") {
             return ExportFile(source: .letterboxd, titles: letterboxdTitles(table.rows, isDiary: has.contains("Watched Date")))
         }
         if has.contains("Letterboxd URI") {
-            throw ReadError("В этом файле нет оценок. Нужен ratings.csv или весь ZIP-архив экспорта.")
+            throw ReadError(tr("В этом файле нет оценок. Нужен ratings.csv или весь ZIP-архив экспорта.", "This file has no ratings. Use ratings.csv or the whole export ZIP."))
         }
-        throw ReadError("Не похоже на экспорт Letterboxd или IMDb.")
+        throw ReadError(tr("Не похоже на экспорт Letterboxd или IMDb.", "This doesn’t look like a Letterboxd or IMDb export."))
     }
 
     /// Handles both "TV Mini Series" (current exports) and "tvMiniSeries" (old ones).
@@ -75,7 +75,7 @@ enum ExportReader {
 
     private static func readZip(_ data: Data) throws -> ExportFile {
         guard let archive = try? ZipArchive(data: data) else {
-            throw ReadError("Не удалось открыть архив. Попробуйте выбрать ratings.csv из него.")
+            throw ReadError(tr("Не удалось открыть архив. Попробуйте выбрать ratings.csv из него.", "Couldn’t open the archive. Try choosing ratings.csv from it instead."))
         }
         // The archive also has deleted/ and orphaned/ folders with their own ratings.csv.
         let ratings = archive.entries
@@ -83,8 +83,8 @@ enum ExportReader {
             .filter { !$0.name.contains("deleted/") && !$0.name.contains("orphaned/") }
             .min { $0.name.count < $1.name.count }
 
-        guard let ratings else { throw ReadError("В архиве нет ratings.csv — это точно экспорт Letterboxd?") }
-        guard let contents = try? archive.contents(of: ratings) else { throw ReadError("Архив повреждён.") }
+        guard let ratings else { throw ReadError(tr("В архиве нет ratings.csv — это точно экспорт Letterboxd?", "There’s no ratings.csv in this archive. Is it really a Letterboxd export?")) }
+        guard let contents = try? archive.contents(of: ratings) else { throw ReadError(tr("Архив повреждён.", "The archive is damaged.")) }
         return try parse(decodeText(contents))
     }
 

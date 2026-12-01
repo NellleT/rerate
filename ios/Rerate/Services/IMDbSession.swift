@@ -22,9 +22,9 @@ enum IMDbError: LocalizedError, Equatable {
 
     var errorDescription: String? {
         switch self {
-        case .signedOut: return "Нужно войти в IMDb."
-        case .busy(let status): return "IMDb временно ограничил запросы (HTTP \(status))."
-        case .network: return "IMDb не отвечает. Проверьте интернет."
+        case .signedOut: return tr("Нужно войти в IMDb.", "You need to sign in to IMDb.")
+        case .busy(let status): return tr("IMDb временно ограничил запросы (HTTP \(status)).", "IMDb is limiting requests for now (HTTP \(status)).")
+        case .network: return tr("IMDb не отвечает. Проверьте интернет.", "IMDb isn’t responding. Check your internet connection.")
         case .rejected(let message): return message
         }
     }
@@ -88,7 +88,7 @@ final class IMDbSession: NSObject, IMDbClient, WKNavigationDelegate {
         )
         let saved = ((result.data["rateTitle"] as? [String: Any])?["rating"] as? [String: Any])?["value"] as? Int
         guard saved == value else {
-            throw IMDbError.rejected(result.errors.first?["message"] as? String ?? "IMDb не принял оценку.")
+            throw IMDbError.rejected(result.errors.first?["message"] as? String ?? tr("IMDb не принял оценку.", "IMDb didn’t accept the rating."))
         }
     }
 
@@ -172,7 +172,7 @@ final class IMDbSession: NSObject, IMDbClient, WKNavigationDelegate {
         if status == 401 || errors.contains(where: isAuthError) { throw IMDbError.signedOut }
         if status == 429 || status >= 500 || (status == 403 && json == nil) { throw IMDbError.busy(status: status) }
         guard let data = json?["data"] as? [String: Any] else {
-            throw IMDbError.rejected(errors.first?["message"] as? String ?? "Неожиданный ответ IMDb (HTTP \(status)).")
+            throw IMDbError.rejected(errors.first?["message"] as? String ?? tr("Неожиданный ответ IMDb (HTTP \(status)).", "Unexpected response from IMDb (HTTP \(status))."))
         }
         return GraphQLResult(data: data, errors: errors)
     }

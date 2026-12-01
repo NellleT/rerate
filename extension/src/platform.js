@@ -10,6 +10,25 @@ const CACHE_KEY = 'imdbIdByLetterboxdUri';
 
 export const isExtension = () => Boolean(globalThis.chrome?.scripting);
 
+/** Safari (Mac, iPhone, iPad) serves extension pages from safari-web-extension:// */
+export const isSafari = () => location.protocol === 'safari-web-extension:';
+
+/**
+ * Chrome grants host permissions at install, Safari only once the user allows
+ * the sites. permissions.request() resolves at once when access is already
+ * there and otherwise shows the browser's own prompt, so it is called first
+ * thing in a click handler, while the click still counts as a user gesture.
+ */
+export async function requestSiteAccess() {
+  const origins = chrome.runtime.getManifest().host_permissions ?? [];
+  try {
+    return await chrome.permissions.request({ origins });
+  } catch {
+    // Some browsers refuse the request outright; then just look.
+    return chrome.permissions.contains({ origins }).catch(() => false);
+  }
+}
+
 export function createExtensionPlatform() {
   // Letterboxd URI → IMDb ID never changes, so a re-run skips the lookups.
   let cache = null;
@@ -55,6 +74,8 @@ export function createExtensionPlatform() {
 
   return {
     demo: false,
+    safari: isSafari(),
+    requestAccess: requestSiteAccess,
     resolve,
     flush,
     createImdb: createImdbSession,

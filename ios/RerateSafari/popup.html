@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rerate</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body {
+      margin: 0;
+      padding: 16px 18px;
+      min-width: 220px;
+      font: 14px/1.4 -apple-system, system-ui, sans-serif;
+      background: #fff;
+      color: #14141f;
+    }
+    button {
+      width: 100%;
+      padding: 11px 14px;
+      border: 0;
+      border-radius: 10px;
+      background: #1b1a2a;
+      color: #fff;
+      font: inherit;
+      font-weight: 600;
+    }
+    p { margin: 10px 0 0; color: #8a8c9d; font-size: 12px; }
+    @media (prefers-color-scheme: dark) {
+      body { background: #1a1b24; color: #ececf3; }
+      button { background: #ececf3; color: #14141c; }
+      p { color: #7d7f91; }
+    }
+  </style>
+  <script src="popup.js" defer></script>
+</head>
+<body>
+  <button type="button" id="open">Открыть Rerate</button>
+  <p>Перенос откроется в новой вкладке.</p>
+</body>
+</html>

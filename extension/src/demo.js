@@ -8,6 +8,11 @@ const hash = (s) => [...String(s)].reduce((h, c) => (Math.imul(h, 31) + c.charCo
 export function createDemoPlatform() {
   return {
     demo: true,
+    safari: false,
+
+    async requestAccess() {
+      return true;
+    },
 
     async resolve(item, signal) {
       await sleep(20 + Math.random() * 60, signal);

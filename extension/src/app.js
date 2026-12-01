@@ -53,6 +53,9 @@ const state = {
   include: { film: true, series: true },
 };
 
+// Phones and tablets: no drag and drop, files go through the share sheet.
+const touch = matchMedia('(pointer: coarse)').matches;
+
 const toLetterboxd = () => state.direction === 'imdb2lb';
 const expectedSource = () => (toLetterboxd() ? 'imdb' : 'letterboxd');
 
@@ -165,6 +168,7 @@ function fileStep() {
   let content;
   if (state.loading) content = [h('strong', {}, 'Читаем файл…')];
   else if (state.data) content = [h('strong', {}, state.fileName), h('span', {}, `${plural(state.data.items.length, RATINGS)} · выбрать другой файл`)];
+  else if (touch) content = [h('strong', {}, 'Выбрать файл'), h('span', {}, lb ? 'ZIP или CSV из Файлов' : 'CSV из Файлов')];
   else content = [h('strong', {}, 'Перетащите файл сюда'), h('span', {}, lb ? 'или нажмите, чтобы выбрать ZIP или CSV' : 'или нажмите, чтобы выбрать CSV')];
 
   const zone = h(
@@ -280,7 +284,7 @@ function reviewStep() {
     previewList(items, lb),
     footer(
       textLink('Назад', () => go(2)),
-      lb ? button('Перенести', startTransfer, { disabled: !n }) : button('Скачать файл', exportForLetterboxd, { disabled: !n }),
+      lb ? button('Перенести', startTransfer, { disabled: !n }) : button(touch ? 'Сохранить файл' : 'Скачать файл', exportForLetterboxd, { disabled: !n }),
     ),
   );
 }
@@ -310,6 +314,13 @@ function previewList(items, lb) {
 let progress = null; // live DOM refs, updated without re-rendering
 
 async function startTransfer() {
+  // Must be the first await: Safari only shows its prompt during a click.
+  if (!(await platform.requestAccess())) {
+    state.run = { phase: 'access' };
+    go(4);
+    return;
+  }
+
   const controller = new AbortController();
   state.run = { phase: 'auth', done: 0, total: 0, controller };
   go(4);
@@ -355,6 +366,7 @@ function updateProgress(patch) {
 function transferStep() {
   progress = null;
   const { phase } = state.run;
+  if (phase === 'access') return accessScreen();
   if (phase === 'login') return loginScreen();
   if (phase === 'error') return errorScreen(state.run.message);
   if (phase === 'done') return doneScreen(state.run.report);
@@ -385,12 +397,31 @@ function transferStep() {
   return screen;
 }
 
+function accessScreen() {
+  let how = 'Откройте меню расширений справа от адресной строки и разрешите Rerate доступ к сайтам.';
+  if (platform.safari && touch) {
+    how =
+      'В адресной строке Safari нажмите на значок «аА» или ⧉, выберите Rerate и разрешите доступ ко всем сайтам. ' +
+      'Или: Настройки → Приложения → Safari → Расширения → Rerate → «Другие веб-сайты» → «Разрешить».';
+  } else if (platform.safari) {
+    how = 'Нажмите на значок Rerate слева от адресной строки Safari и разрешите доступ ко всем сайтам.';
+  }
+  return h(
+    'div',
+    {},
+    heading('Разрешите доступ к сайтам'),
+    h('p', { class: 'sub' }, 'Расширению нужны imdb.com и letterboxd.com: на первом оно ставит оценки, на втором ищет фильмы. Другие сайты оно не трогает.'),
+    h('p', { class: 'hint' }, how),
+    footer(textLink('Назад', () => go(3)), button('Повторить', startTransfer)),
+  );
+}
+
 function loginScreen() {
   return h(
     'div',
     {},
     heading('Войдите в IMDb'),
-    h('p', { class: 'sub gap' }, 'Оценки ставятся от вашего аккаунта, поэтому нужен вход на imdb.com в этом браузере. Войдите и нажмите «Повторить».'),
+    h('p', { class: 'sub gap' }, `Оценки ставятся от вашего аккаунта, поэтому нужен вход на imdb.com в ${platform.safari ? 'Safari' : 'этом браузере'}. Войдите и нажмите «Повторить».`),
     footer(extLink('Открыть IMDb', LINKS.imdbSignIn), button('Повторить', startTransfer)),
   );
 }
@@ -461,12 +492,29 @@ function exportForLetterboxd() {
     ...part,
     name: parts.length > 1 ? `letterboxd-import-${i + 1}.csv` : 'letterboxd-import.csv',
   }));
-  state.exported.forEach(saveFile);
+  saveFiles(state.exported);
   go(4);
   celebrate(items, '— файл для Letterboxd готов.');
 }
 
-function saveFile({ name, text }) {
+const asFile = ({ name, text }) => new File([text], name, { type: 'text/csv' });
+
+/**
+ * On a phone a "download" lands somewhere hard to find, so the share sheet
+ * goes first: it has «Сохранить в Файлы». Must run inside the click handler.
+ */
+function saveFiles(files) {
+  const shared = files.map(asFile);
+  if (touch && navigator.canShare?.({ files: shared })) {
+    navigator.share({ files: shared }).catch((error) => {
+      if (error?.name !== 'AbortError') files.forEach(download);
+    });
+  } else {
+    files.forEach(download);
+  }
+}
+
+function download({ name, text }) {
   const url = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
   const a = h('a', { href: url, download: name, hidden: true });
   document.body.append(a);
@@ -493,7 +541,7 @@ function exportStep() {
       'div',
       { class: 'files' },
       files.map((file) =>
-        h('div', { class: 'file' }, h('span', { class: 't' }, file.name), h('span', { class: 'r' }, plural(file.count, RATINGS)), textLink('Скачать', () => saveFile(file))),
+        h('div', { class: 'file' }, h('span', { class: 't' }, file.name), h('span', { class: 'r' }, plural(file.count, RATINGS)), textLink(touch ? 'Сохранить' : 'Скачать', () => saveFiles([file]))),
       ),
     ),
     footer(textLink('Начать заново', restart), extLink('Открыть импорт', LINKS.letterboxdImport, 'btn')),

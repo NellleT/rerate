@@ -4,6 +4,7 @@ import SwiftUI
 struct DirectionStep: View {
     @Environment(AppModel.self) private var model
     @State private var showsHowItWorks = false
+    @State private var showsSafariExtension = false
 
     var body: some View {
         Card(step: 1) {
@@ -20,9 +21,13 @@ struct DirectionStep: View {
             }
 
             if showsHowItWorks {
-                Note("Всё происходит на телефоне. На IMDb оценки ставятся от аккаунта, в который вы войдёте внутри приложения, а в Letterboxd попадают через их штатный импорт CSV.")
-                    .padding(.top, 22)
-                    .transition(.opacity)
+                VStack(alignment: .leading, spacing: 12) {
+                    Note("Всё происходит на телефоне. На IMDb оценки ставятся от аккаунта, в который вы войдёте внутри приложения, а в Letterboxd попадают через их штатный импорт CSV.")
+                    Button("Можно и прямо в Safari: расширение →") { showsSafariExtension = true }
+                        .buttonStyle(LinkButtonStyle())
+                }
+                .padding(.top, 22)
+                .transition(.opacity)
             }
 
             Footer {
@@ -34,6 +39,9 @@ struct DirectionStep: View {
                 Button("Далее") { model.go(to: .file) }
                     .buttonStyle(PrimaryButtonStyle())
             }
+        }
+        .sheet(isPresented: $showsSafariExtension) {
+            SafariExtensionSheet()
         }
     }
 }

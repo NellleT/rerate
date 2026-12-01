@@ -4,6 +4,7 @@
 
 import appCss from '../../extension/app.css';
 import { mountApp } from '../../extension/src/app.js';
+import { t } from '../../extension/src/i18n.js';
 import { crossIcon, h, svg } from '../../extension/src/lib/dom.js';
 import { createUserscriptPlatform } from './platform.js';
 import ownCss from './userscript.css';
@@ -58,7 +59,7 @@ function start() {
   // Own styles first: they reset what the page would pass down, then app.css builds on top.
   shadow.append(h('style', {}, ownCss, appCss));
 
-  const launcher = h('button', { type: 'button', class: 'launcher', title: 'Rerate', 'aria-label': 'Перенести оценки (Rerate)' }, arrowsIcon());
+  const launcher = h('button', { type: 'button', class: 'launcher', title: 'Rerate', 'aria-label': t('launcher.label') }, arrowsIcon());
   const overlay = h('div', { class: 'overlay', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Rerate', hidden: true });
   shadow.append(launcher, overlay);
   keepAttached(host);
@@ -73,7 +74,7 @@ function start() {
       const page = h('div', { class: 'page' });
       overlay.append(page);
       const { card } = mountApp(page, createUserscriptPlatform());
-      card.append(h('button', { type: 'button', class: 'close', 'aria-label': 'Закрыть', onclick: close }, crossIcon(10)));
+      card.append(h('button', { type: 'button', class: 'close', 'aria-label': t('close'), onclick: close }, crossIcon(10)));
       mounted = true;
     }
     overlay.hidden = false;

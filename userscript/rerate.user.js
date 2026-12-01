@@ -1,22 +1,23 @@
 // ==UserScript==
-// @name         Rerate
-// @namespace    https://github.com/NellleT/rerate
-// @version      1.0.0
-// @description  Переносит оценки между Letterboxd и IMDb прямо на imdb.com: ★★★½ = 7/10.
-// @homepageURL  https://github.com/NellleT/rerate
-// @updateURL    https://raw.githubusercontent.com/NellleT/rerate/main/userscript/rerate.user.js
-// @downloadURL  https://raw.githubusercontent.com/NellleT/rerate/main/userscript/rerate.user.js
-// @match        https://www.imdb.com/*
-// @match        https://m.imdb.com/*
-// @grant        GM.xmlHttpRequest
-// @grant        GM_xmlhttpRequest
-// @grant        GM.getValue
-// @grant        GM.setValue
-// @connect      letterboxd.com
-// @connect      boxd.it
-// @connect      v3.sg.media-imdb.com
-// @run-at       document-end
-// @inject-into  content
+// @name            Rerate
+// @namespace       https://github.com/NellleT/rerate
+// @version         1.0.0
+// @description     Moves ratings between Letterboxd and IMDb right on imdb.com: ★★★½ = 7/10.
+// @description:ru  Переносит оценки между Letterboxd и IMDb прямо на imdb.com: ★★★½ = 7/10.
+// @homepageURL     https://github.com/NellleT/rerate
+// @updateURL       https://raw.githubusercontent.com/NellleT/rerate/main/userscript/rerate.user.js
+// @downloadURL     https://raw.githubusercontent.com/NellleT/rerate/main/userscript/rerate.user.js
+// @match           https://www.imdb.com/*
+// @match           https://m.imdb.com/*
+// @grant           GM.xmlHttpRequest
+// @grant           GM_xmlhttpRequest
+// @grant           GM.getValue
+// @grant           GM.setValue
+// @connect         letterboxd.com
+// @connect         boxd.it
+// @connect         v3.sg.media-imdb.com
+// @run-at          document-end
+// @inject-into     content
 // @noframes
 // ==/UserScript==
 
@@ -197,6 +198,306 @@ async function withRetry(fn, { retries = 3, baseMs = 1000, signal, isRetryable =
 return { isAbort, sleep, runPool, withRetry };
 })();
 
+// ── extension/src/strings.js ────────────────────────────────────
+const __extension_src_strings_js = (() => {
+// Every string the user reads, in Russian and English side by side.
+// t() fills in `{name}`; an entry with plural forms is picked by `n`
+// (Russian: one / few / many / other, English: one / other).
+
+const STRINGS = {
+  // ── Common ───────────────────────────────────────────
+  next: { ru: 'Далее', en: 'Next' },
+  back: { ru: 'Назад', en: 'Back' },
+  retry: { ru: 'Повторить', en: 'Try again' },
+  startOver: { ru: 'Начать заново', en: 'Start over' },
+  close: { ru: 'Закрыть', en: 'Close' },
+  openImdb: { ru: 'Открыть IMDb', en: 'Open IMDb' },
+  ratings: {
+    ru: { one: '{n} оценка', few: '{n} оценки', many: '{n} оценок', other: '{n} оценки' },
+    en: { one: '{n} rating', other: '{n} ratings' },
+  },
+
+  // ── 1. Direction ─────────────────────────────────────
+  'direction.title': { ru: 'Куда переносим оценки?', en: 'Where should your ratings go?' },
+  'direction.sub': {
+    // \u00a0 keeps "★★★½ on Letterboxd" and "7 on IMDb" from breaking across lines.
+    ru: 'Оценки пересчитаются сами: ★★★½\u00a0на\u00a0Letterboxd — это 7\u00a0на\u00a0IMDb.',
+    en: 'Ratings convert on their own: ★★★½\u00a0on\u00a0Letterboxd is a 7\u00a0on\u00a0IMDb.',
+  },
+  'direction.toImdb': { ru: 'Из Letterboxd в IMDb', en: 'From Letterboxd to IMDb' },
+  'direction.toLetterboxd': { ru: 'Из IMDb в Letterboxd', en: 'From IMDb to Letterboxd' },
+  'direction.showHow': { ru: 'Как это работает', en: 'How it works' },
+  'direction.hideHow': { ru: 'Скрыть', en: 'Hide' },
+  'direction.how': {
+    ru: 'Всё происходит в этом браузере, пароли не нужны. На IMDb оценки ставятся от аккаунта, в который вы уже вошли, а в Letterboxd попадают через их штатный импорт CSV.',
+    en: 'Everything happens in this browser, no passwords needed. On IMDb, ratings are set from the account you’re already signed in to; Letterboxd gets them through its own CSV import.',
+  },
+
+  // ── 2. File ──────────────────────────────────────────
+  'file.title.letterboxd': { ru: 'Загрузите экспорт Letterboxd', en: 'Upload your Letterboxd export' },
+  'file.title.imdb': { ru: 'Загрузите экспорт IMDb', en: 'Upload your IMDb export' },
+  'file.howto.letterboxd': {
+    ru: 'На Letterboxd откройте {link} и нажмите Export your data. Подойдёт весь ZIP или ratings.csv из него.',
+    en: 'On Letterboxd, open {link} and choose Export your data. The whole ZIP works, or just ratings.csv from it.',
+  },
+  'file.howto.imdb': {
+    ru: 'На IMDb откройте {link} и нажмите Export. Готовый CSV появится в разделе Exports.',
+    en: 'On IMDb, open {link} and choose Export. The CSV shows up under Exports when it’s ready.',
+  },
+  'file.reading': { ru: 'Читаем файл…', en: 'Reading the file…' },
+  'file.chooseOther': { ru: 'выбрать другой файл', en: 'choose another file' },
+  'file.pick': { ru: 'Выбрать файл', en: 'Choose a file' },
+  'file.pick.zipCsv': { ru: 'ZIP или CSV из Файлов', en: 'ZIP or CSV from Files' },
+  'file.pick.csv': { ru: 'CSV из Файлов', en: 'CSV from Files' },
+  'file.drop': { ru: 'Перетащите файл сюда', en: 'Drop the file here' },
+  'file.drop.zipCsv': { ru: 'или нажмите, чтобы выбрать ZIP или CSV', en: 'or click to choose a ZIP or CSV' },
+  'file.drop.csv': { ru: 'или нажмите, чтобы выбрать CSV', en: 'or click to choose a CSV' },
+  'file.empty': { ru: 'В файле не нашлось ни одной оценки.', en: 'There are no ratings in this file.' },
+  'file.unreadable': { ru: 'Не удалось прочитать файл.', en: 'Couldn’t read the file.' },
+  'file.switched.imdb': {
+    ru: 'Это экспорт IMDb — переключили направление: из IMDb в Letterboxd.',
+    en: 'That’s an IMDb export, so the direction is now IMDb → Letterboxd.',
+  },
+  'file.switched.letterboxd': {
+    ru: 'Это экспорт Letterboxd — переключили направление: из Letterboxd в IMDb.',
+    en: 'That’s a Letterboxd export, so the direction is now Letterboxd → IMDb.',
+  },
+
+  // Reading exports (readers.js)
+  'read.badZip': {
+    ru: 'Не удалось открыть архив. Попробуйте загрузить ratings.csv из него.',
+    en: 'Couldn’t open the archive. Try uploading ratings.csv from it instead.',
+  },
+  'read.noRatingsCsv': {
+    ru: 'В архиве нет ratings.csv — это точно экспорт Letterboxd?',
+    en: 'There’s no ratings.csv in this archive. Is it really a Letterboxd export?',
+  },
+  'read.imdbList': {
+    ru: 'В этом списке IMDb нет ваших оценок. Нужен экспорт со страницы Your ratings.',
+    en: 'This IMDb list has none of your ratings. Export from the Your ratings page instead.',
+  },
+  'read.letterboxdNoRatings': {
+    ru: 'В этом файле нет оценок. Нужен ratings.csv или весь ZIP-архив экспорта.',
+    en: 'This file has no ratings. Use ratings.csv or the whole export ZIP.',
+  },
+  'read.unknown': { ru: 'Не похоже на экспорт Letterboxd или IMDb.', en: 'This doesn’t look like a Letterboxd or IMDb export.' },
+
+  // ── 3. Review ────────────────────────────────────────
+  'review.title': {
+    ru: {
+      one: '{n} оценка готова к переносу',
+      few: '{n} оценки готовы к переносу',
+      many: '{n} оценок готовы к переносу',
+      other: '{n} оценки готовы к переносу',
+    },
+    en: { one: '{n} rating ready to move', other: '{n} ratings ready to move' },
+  },
+  'review.nothing': { ru: 'Нечего переносить', en: 'Nothing to move' },
+  'review.sub.toImdb': { ru: 'Каждая оценка умножается на 2: ★★★½ → 7.', en: 'Every rating is doubled: ★★★½ → 7.' },
+  'review.sub.toLetterboxd': { ru: 'Каждая оценка делится на 2: 7 → ★★★½.', en: 'Every rating is halved: 7 → ★★★½.' },
+  'review.keepExisting': { ru: 'Не перезаписывать оценки IMDb', en: 'Don’t overwrite IMDb ratings' },
+  'review.films': { ru: 'Фильмы', en: 'Films' },
+  'review.series': { ru: 'Сериалы', en: 'TV shows' },
+  'review.seriesHint': {
+    ru: 'Letterboxd знает не все сериалы — ненайденные он покажет при импорте.',
+    en: 'Letterboxd doesn’t have every TV show; it lists the ones it can’t find during import.',
+  },
+  'review.otherHint': {
+    ru: 'Эпизоды и игры пропустим: на Letterboxd их нет ({n}).',
+    en: 'Episodes and games are skipped: Letterboxd doesn’t have them ({n}).',
+  },
+  'review.more': { ru: 'и ещё {n}', en: 'and {n} more' },
+  'review.transfer': { ru: 'Перенести', en: 'Move ratings' },
+  'review.save': { ru: 'Сохранить файл', en: 'Save file' },
+  'review.download': { ru: 'Скачать файл', en: 'Download file' },
+
+  // ── 4a. Letterboxd → IMDb ────────────────────────────
+  'transfer.title': { ru: 'Переносим на IMDb', en: 'Moving to IMDb' },
+  'transfer.count': { ru: '{done} из {total}', en: '{done} of {total}' },
+  'transfer.stop': { ru: 'Остановить', en: 'Stop' },
+  'transfer.stopping': { ru: 'Останавливаем…', en: 'Stopping…' },
+  'phase.auth': { ru: 'Проверяем вход в IMDb…', en: 'Checking your IMDb sign-in…' },
+  'phase.resolve': { ru: 'Ищем фильмы на IMDb', en: 'Finding films on IMDb' },
+  'phase.check': { ru: 'Сверяем с оценками, которые уже есть на IMDb', en: 'Comparing with ratings already on IMDb' },
+  'phase.rate': { ru: 'Ставим оценки', en: 'Adding ratings' },
+
+  // Hints a platform may replace with its own
+  'hint.transfer': {
+    ru: 'В фоне откроется вкладка IMDb — через неё ставятся оценки. Она закроется сама, а эту страницу пока не закрывайте.',
+    en: 'An IMDb tab opens in the background to set the ratings. It closes by itself; keep this page open until then.',
+  },
+  'hint.transfer.page': {
+    ru: 'Оценки ставятся прямо с этой страницы. Пока идёт перенос, не закрывайте её и не уходите на другие вкладки.',
+    en: 'Ratings are set right from this page. Keep it open and stay on this tab until it’s done.',
+  },
+  'hint.access': {
+    ru: 'Откройте меню расширений справа от адресной строки и разрешите Rerate доступ к сайтам.',
+    en: 'Open the extensions menu next to the address bar and let Rerate access the sites.',
+  },
+  'hint.access.safariTouch': {
+    ru: 'В адресной строке Safari нажмите на значок «аА» или ⧉, выберите Rerate и разрешите доступ ко всем сайтам. Или: Настройки → Приложения → Safari → Расширения → Rerate → «Другие веб-сайты» → «Разрешить».',
+    en: 'In Safari’s address bar, tap “aA” or ⧉, choose Rerate and allow it on all websites. Or go to Settings → Apps → Safari → Extensions → Rerate → Other Websites → Allow.',
+  },
+  'hint.access.safariMac': {
+    ru: 'Нажмите на значок Rerate слева от адресной строки Safari и разрешите доступ ко всем сайтам.',
+    en: 'Click the Rerate icon next to Safari’s address bar and allow it on all websites.',
+  },
+  'hint.access.userscripts': {
+    ru: 'Userscripts не может открыть letterboxd.com. Разрешите ему все сайты: Настройки → Приложения → Safari → Расширения → Userscripts → «Другие веб-сайты» → «Разрешить».',
+    en: 'Userscripts can’t reach letterboxd.com. Allow it on all websites: Settings → Apps → Safari → Extensions → Userscripts → Other Websites → Allow.',
+  },
+  'hint.access.manager': {
+    ru: '{manager} не пускает скрипт на letterboxd.com. Разрешите ему этот сайт в настройках {manager} и нажмите «Повторить».',
+    en: '{manager} is keeping the script off letterboxd.com. Allow that site in the {manager} settings, then press “Try again”.',
+  },
+
+  'access.title': { ru: 'Разрешите доступ к сайтам', en: 'Allow access to the sites' },
+  'access.sub': {
+    ru: 'Расширению нужны imdb.com и letterboxd.com: на первом оно ставит оценки, на втором ищет фильмы. Другие сайты оно не трогает.',
+    en: 'Rerate needs imdb.com and letterboxd.com: it sets ratings on the first and looks up films on the second. It doesn’t touch any other site.',
+  },
+  'login.title': { ru: 'Войдите в IMDb', en: 'Sign in to IMDb' },
+  'login.sub': {
+    ru: 'Оценки ставятся от вашего аккаунта, поэтому нужен вход на imdb.com в {browser}. Войдите и нажмите «Повторить».',
+    en: 'Ratings are set from your own account, so you need to be signed in to imdb.com in {browser}. Sign in, then press “Try again”.',
+  },
+  'login.thisBrowser': { ru: 'этом браузере', en: 'this browser' },
+  'error.title': { ru: 'Не получилось', en: 'Something went wrong' },
+  'error.hint': {
+    ru: 'Уже перенесённое не потеряется: при повторе одинаковые оценки пропускаются.',
+    en: 'Nothing already moved is lost: on retry, matching ratings are skipped.',
+  },
+  'error.unknown': { ru: 'Неизвестная ошибка.', en: 'Unknown error.' },
+
+  'done.title': { ru: 'Готово', en: 'Done' },
+  'done.stopped': { ru: 'Остановлено', en: 'Stopped' },
+  'done.sub.stopped': {
+    ru: 'Можно продолжить с того же места: одинаковые оценки пропустим.',
+    en: 'You can pick up where you left off: matching ratings are skipped.',
+  },
+  'done.sub.problems': {
+    ru: 'Почти всё на месте. Что не получилось — ниже: нажмите на название, чтобы оценить вручную.',
+    en: 'Almost everything made it. The rest is below: open a title to rate it by hand.',
+  },
+  'done.sub.kept': {
+    ru: 'Где на IMDb уже стояла другая оценка, её оставили — список ниже.',
+    en: 'Where IMDb already had a different rating, it was kept. They’re listed below.',
+  },
+  'done.sub.ok': { ru: 'Все оценки на IMDb.', en: 'All your ratings are on IMDb.' },
+  'done.rated': { ru: 'Перенесено', en: 'Moved' },
+  'done.unchanged': { ru: 'Уже совпадали', en: 'Already matched' },
+  'done.kept': { ru: 'Оставили как на IMDb', en: 'Kept as on IMDb' },
+  'done.notFound': { ru: 'Не нашли на IMDb', en: 'Not found on IMDb' },
+  'done.failed': { ru: 'Не удалось поставить', en: 'Couldn’t be set' },
+  'done.continue': { ru: 'Продолжить', en: 'Continue' },
+
+  // IMDb (imdb.js)
+  'imdb.network': { ru: 'IMDb не отвечает. Проверьте подключение к интернету.', en: 'IMDb isn’t responding. Check your internet connection.' },
+  'imdb.auth': { ru: 'Нужно войти в IMDb.', en: 'You need to sign in to IMDb.' },
+  'imdb.busy': { ru: 'IMDb временно ограничил запросы (HTTP {status}).', en: 'IMDb is limiting requests for now (HTTP {status}).' },
+  'imdb.unexpected': { ru: 'Неожиданный ответ IMDb (HTTP {status}).', en: 'Unexpected response from IMDb (HTTP {status}).' },
+  'imdb.slow': { ru: 'IMDb слишком долго открывается.', en: 'IMDb is taking too long to open.' },
+  'imdb.tabClosed': { ru: 'Вкладку IMDb закрыли.', en: 'The IMDb tab was closed.' },
+  'imdb.noTab': { ru: 'Не удалось открыть вкладку IMDb.', en: 'Couldn’t open an IMDb tab.' },
+  'imdb.rejected': { ru: 'IMDb не принял оценку.', en: 'IMDb didn’t accept the rating.' },
+
+  // ── 4b. IMDb → Letterboxd ────────────────────────────
+  'export.title.one': { ru: 'Файл готов', en: 'Your file is ready' },
+  'export.title.many': { ru: 'Файлы готовы', en: 'Your files are ready' },
+  'export.sub.one': {
+    ru: 'Загрузите его на странице импорта Letterboxd. Перед сохранением там будет видно, что нашлось.',
+    en: 'Upload it on Letterboxd’s import page. You’ll see what matched before anything is saved.',
+  },
+  'export.sub.many': {
+    ru: 'У Letterboxd лимит 1 МБ на файл, поэтому получилось {parts}. Загрузите их по очереди на странице импорта.',
+    en: 'Letterboxd takes files up to 1 MB, so this is split into {parts}. Upload them one at a time on the import page.',
+  },
+  parts: {
+    ru: { one: '{n} часть', few: '{n} части', many: '{n} частей', other: '{n} части' },
+    en: { one: '{n} part', other: '{n} parts' },
+  },
+  'export.save': { ru: 'Сохранить', en: 'Save' },
+  'export.download': { ru: 'Скачать', en: 'Download' },
+  'export.openImport': { ru: 'Открыть импорт', en: 'Open import' },
+
+  // ── Toast ────────────────────────────────────────────
+  'toast.onImdb': { ru: '{titles} — оценки уже на IMDb.', en: '{titles} — now rated on IMDb.' },
+  'toast.fileReady': { ru: '{titles} — файл для Letterboxd готов.', en: '{titles} — ready for Letterboxd.' },
+  'titles.quote': { ru: '«{title}»', en: '“{title}”' },
+  'titles.two': { ru: '{a} и {b}', en: '{a} and {b}' },
+  'titles.more': { ru: '{a}, {b} и ещё {n}', en: '{a}, {b} and {n} more' },
+
+  // ── Outside the card ─────────────────────────────────
+  'demo.badge': { ru: 'демо', en: 'demo' },
+  'demo.title': {
+    ru: 'Страница открыта вне расширения: IMDb и Letterboxd имитируются',
+    en: 'Opened outside the extension: IMDb and Letterboxd are simulated',
+  },
+  'launcher.label': { ru: 'Перенести оценки (Rerate)', en: 'Move ratings (Rerate)' },
+};
+return { STRINGS };
+})();
+
+// ── extension/src/i18n.js ───────────────────────────────────────
+const __extension_src_i18n_js = (() => {
+const { STRINGS } = __extension_src_strings_js;
+// Russian or English: the first of the browser's preferred languages that we
+// have, English if neither is there. All the wording lives in strings.js.
+
+
+const LANGUAGES = ['ru', 'en'];
+
+/** ['de-DE', 'ru-RU', 'en'] → 'ru' */
+function pickLanguage(preferred = []) {
+  for (const tag of preferred) {
+    const base = String(tag ?? '').toLowerCase().split(/[-_]/)[0];
+    if (LANGUAGES.includes(base)) return base;
+  }
+  return 'en';
+}
+
+let current = 'en';
+let rules = null;
+
+function setLanguage(lang) {
+  current = LANGUAGES.includes(lang) ? lang : 'en';
+  rules = new Intl.PluralRules(current);
+}
+
+setLanguage(pickLanguage(globalThis.navigator?.languages ?? [globalThis.navigator?.language]));
+
+const language = () => current;
+
+/** 1234 → "1 234" / "1,234" */
+const formatNumber = (n) => n.toLocaleString(current);
+
+const show = (value) => (typeof value === 'number' ? formatNumber(value) : value);
+
+function template(key, n) {
+  const entry = STRINGS[key]?.[current] ?? STRINGS[key]?.en;
+  if (entry == null) return key; // a missing string shows its key rather than breaking the page
+  if (typeof entry === 'string') return entry;
+  return entry[rules.select(n)] ?? entry.other;
+}
+
+/** t('ratings', { n: 5 }) → "5 оценок" / "5 ratings" */
+function t(key, vars = {}) {
+  return template(key, vars.n).replace(/\{(\w+)\}/g, (match, name) => (name in vars ? String(show(vars[name])) : match));
+}
+
+/** Like t(), but a placeholder may be a DOM node (a link inside a sentence). Returns children for h(). */
+function tNodes(key, vars = {}) {
+  return template(key, vars.n)
+    .split(/(\{\w+\})/)
+    .filter(Boolean)
+    .map((part) => {
+      const name = /^\{(\w+)\}$/.exec(part)?.[1];
+      return name && name in vars ? show(vars[name]) : part;
+    });
+}
+return { LANGUAGES, pickLanguage, setLanguage, language, formatNumber, t, tNodes };
+})();
+
 // ── extension/src/lib/dom.js ────────────────────────────────────
 const __extension_src_lib_dom_js = (() => {
 /**
@@ -242,24 +543,15 @@ return { h, svg, crossIcon };
 
 // ── extension/src/lib/text.js ───────────────────────────────────
 const __extension_src_lib_text_js = (() => {
-const rules = new Intl.PluralRules('ru');
-
-/** plural(5, ['оценка', 'оценки', 'оценок']) → "5 оценок" */
-function plural(n, [one, few, many]) {
-  const word = { one, few, many }[rules.select(n)] ?? few;
-  return `${n.toLocaleString('ru')} ${word}`;
-}
-
-const isOne = (n) => rules.select(n) === 'one';
-
-/** «Дюна», «Матрица» и ещё 410 */
+const { t } = __extension_src_i18n_js;
+/** «Дюна», «Матрица» и ещё 410 · “Dune”, “The Matrix” and 410 more */
 function titlesPhrase(items) {
-  const names = items.slice(0, 2).map((item) => `«${item.title}»`);
-  const rest = items.length - names.length;
-  if (rest > 0) return `${names.join(', ')} и ещё ${rest.toLocaleString('ru')}`;
-  return names.join(' и ');
+  const [a, b] = items.slice(0, 2).map((item) => t('titles.quote', { title: item.title }));
+  const rest = items.length - 2;
+  if (rest > 0) return t('titles.more', { a, b, n: rest });
+  return b ? t('titles.two', { a, b }) : (a ?? '');
 }
-return { plural, isOne, titlesPhrase };
+return { titlesPhrase };
 })();
 
 // ── extension/src/rating.js ─────────────────────────────────────
@@ -400,6 +692,7 @@ return { listZip, readZipEntry };
 
 // ── extension/src/readers.js ────────────────────────────────────
 const __extension_src_readers_js = (() => {
+const { t } = __extension_src_i18n_js;
 const { parseCsvRecords } = __extension_src_lib_csv_js;
 const { listZip, readZipEntry } = __extension_src_lib_zip_js;
 const { starsToTen, tenToStars } = __extension_src_rating_js;
@@ -435,7 +728,7 @@ async function readLetterboxdZip(buffer) {
   try {
     entries = listZip(buffer);
   } catch {
-    throw new ReadError('Не удалось открыть архив. Попробуйте загрузить ratings.csv из него.');
+    throw new ReadError(t('read.badZip'));
   }
 
   // The archive also has deleted/ and orphaned/ folders with their own CSVs.
@@ -444,7 +737,7 @@ async function readLetterboxdZip(buffer) {
     .filter((e) => !/(^|\/)(deleted|orphaned)\//.test(e.name))
     .sort((a, b) => a.name.length - b.name.length)[0];
 
-  if (!ratings) throw new ReadError('В архиве нет ratings.csv — это точно экспорт Letterboxd?');
+  if (!ratings) throw new ReadError(t('read.noRatingsCsv'));
   return parseExportText(decodeText(await readZipEntry(buffer, ratings)));
 }
 
@@ -453,12 +746,12 @@ function parseExportText(text) {
   const has = (name) => headers.includes(name);
 
   if (has('Const') && has('Your Rating')) return { source: 'imdb', items: fromImdb(records) };
-  if (has('Const')) throw new ReadError('В этом списке IMDb нет ваших оценок. Нужен экспорт со страницы Your ratings.');
+  if (has('Const')) throw new ReadError(t('read.imdbList'));
   if (has('Letterboxd URI') && has('Rating')) {
     return { source: 'letterboxd', items: fromLetterboxd(records, has('Watched Date')) };
   }
-  if (has('Letterboxd URI')) throw new ReadError('В этом файле нет оценок. Нужен ratings.csv или весь ZIP-архив экспорта.');
-  throw new ReadError('Не похоже на экспорт Letterboxd или IMDb.');
+  if (has('Letterboxd URI')) throw new ReadError(t('read.letterboxdNoRatings'));
+  throw new ReadError(t('read.unknown'));
 }
 
 function fromLetterboxd(records, isDiary) {
@@ -625,8 +918,9 @@ return { transferToImdb };
 const __extension_src_app_js = (() => {
 const { buildLetterboxdImport } = __extension_src_letterboxd_js;
 const { isAbort } = __extension_src_lib_async_js;
+const { formatNumber, language, t, tNodes } = __extension_src_i18n_js;
 const { crossIcon, h } = __extension_src_lib_dom_js;
-const { isOne, plural, titlesPhrase } = __extension_src_lib_text_js;
+const { titlesPhrase } = __extension_src_lib_text_js;
 const { formatStars } = __extension_src_rating_js;
 const { readExportFile, ReadError } = __extension_src_readers_js;
 const { transferToImdb } = __extension_src_transfer_js;
@@ -647,22 +941,8 @@ const LINKS = {
   imdbSearch: (item) => `https://www.imdb.com/find/?q=${encodeURIComponent(`${item.title} ${item.year ?? ''}`.trim())}`,
 };
 
-const RATINGS = ['оценка', 'оценки', 'оценок'];
-const PARTS = ['часть', 'части', 'частей'];
-
-const PHASES = {
-  auth: 'Проверяем вход в IMDb…',
-  resolve: 'Ищем фильмы на IMDb',
-  check: 'Сверяем с оценками, которые уже есть на IMDb',
-  rate: 'Ставим оценки',
-};
-
-// Wording that depends on where the app runs; a platform can override any of it.
-const DEFAULT_HINTS = {
-  transfer: 'В фоне откроется вкладка IMDb — через неё ставятся оценки. Она закроется сама, а эту страницу пока не закрывайте.',
-  access: 'Откройте меню расширений справа от адресной строки и разрешите Rerate доступ к сайтам.',
-};
-const hint = (key) => platform.hints?.[key] ?? DEFAULT_HINTS[key];
+// Wording that depends on where the app runs: a platform can replace these hints.
+const hint = (key) => platform.hints?.[key] ?? t(`hint.${key}`);
 
 const initialState = () => ({
   step: 1,
@@ -736,7 +1016,7 @@ function option({ type = 'checkbox', name, checked, label, count, onChange }) {
     { class: 'option' },
     h('input', { type, name, checked, onchange: (e) => onChange(e.target.checked) }),
     label,
-    count != null ? h('span', { class: 'count' }, count.toLocaleString('ru')) : null,
+    count != null ? h('span', { class: 'count' }, formatNumber(count)) : null,
   );
 }
 
@@ -753,28 +1033,23 @@ function directionStep() {
   return h(
     'div',
     {},
-    heading('Куда переносим оценки?'),
-    h('p', { class: 'sub' }, 'Оценки пересчитаются сами: ★★★½ на Letterboxd — это 7 на IMDb.'),
+    heading(t('direction.title')),
+    h('p', { class: 'sub' }, t('direction.sub')),
     h(
       'div',
       { class: 'options', role: 'radiogroup' },
-      option({ type: 'radio', name: 'direction', checked: !toLetterboxd(), label: 'Из Letterboxd в IMDb', onChange: choose('lb2imdb') }),
-      option({ type: 'radio', name: 'direction', checked: toLetterboxd(), label: 'Из IMDb в Letterboxd', onChange: choose('imdb2lb') }),
+      option({ type: 'radio', name: 'direction', checked: !toLetterboxd(), label: t('direction.toImdb'), onChange: choose('lb2imdb') }),
+      option({ type: 'radio', name: 'direction', checked: toLetterboxd(), label: t('direction.toLetterboxd'), onChange: choose('imdb2lb') }),
     ),
     state.showHow
-      ? h(
-          'p',
-          { class: 'note' },
-          'Всё происходит в этом браузере, пароли не нужны. На IMDb оценки ставятся от аккаунта, в который вы уже вошли, ' +
-            'а в Letterboxd попадают через их штатный импорт CSV.',
-        )
+      ? h('p', { class: 'note' }, t('direction.how'))
       : null,
     footer(
-      textLink(state.showHow ? 'Скрыть' : 'Как это работает', () => {
+      textLink(t(state.showHow ? 'direction.hideHow' : 'direction.showHow'), () => {
         state.showHow = !state.showHow;
         render();
       }),
-      button('Далее', () => go(2)),
+      button(t('next'), () => go(2)),
     ),
   );
 }
@@ -795,10 +1070,10 @@ function fileStep() {
   });
 
   let content;
-  if (state.loading) content = [h('strong', {}, 'Читаем файл…')];
-  else if (state.data) content = [h('strong', {}, state.fileName), h('span', {}, `${plural(state.data.items.length, RATINGS)} · выбрать другой файл`)];
-  else if (touch) content = [h('strong', {}, 'Выбрать файл'), h('span', {}, lb ? 'ZIP или CSV из Файлов' : 'CSV из Файлов')];
-  else content = [h('strong', {}, 'Перетащите файл сюда'), h('span', {}, lb ? 'или нажмите, чтобы выбрать ZIP или CSV' : 'или нажмите, чтобы выбрать CSV')];
+  if (state.loading) content = [h('strong', {}, t('file.reading'))];
+  else if (state.data) content = [h('strong', {}, state.fileName), h('span', {}, `${t('ratings', { n: state.data.items.length })} · ${t('file.chooseOther')}`)];
+  else if (touch) content = [h('strong', {}, t('file.pick')), h('span', {}, t(lb ? 'file.pick.zipCsv' : 'file.pick.csv'))];
+  else content = [h('strong', {}, t('file.drop')), h('span', {}, t(lb ? 'file.drop.zipCsv' : 'file.drop.csv'))];
 
   const zone = h(
     'label',
@@ -814,17 +1089,17 @@ function fileStep() {
   );
 
   const howTo = lb
-    ? ['На Letterboxd откройте ', extLink('Settings → Data', LINKS.letterboxdExport), ' и нажмите Export your data. Подойдёт весь ZIP или ratings.csv из него.']
-    : ['На IMDb откройте ', extLink('Your ratings', LINKS.imdbRatings), ' и нажмите Export. Готовый CSV появится в разделе Exports.'];
+    ? tNodes('file.howto.letterboxd', { link: extLink('Settings → Data', LINKS.letterboxdExport) })
+    : tNodes('file.howto.imdb', { link: extLink('Your ratings', LINKS.imdbRatings) });
 
   return h(
     'div',
     {},
-    heading(lb ? 'Загрузите экспорт Letterboxd' : 'Загрузите экспорт IMDb'),
+    heading(t(lb ? 'file.title.letterboxd' : 'file.title.imdb')),
     h('p', { class: 'sub' }, howTo),
     zone,
     state.error ? h('p', { class: 'error', role: 'alert' }, state.error) : null,
-    footer(textLink('Назад', () => go(1)), button('Далее', () => go(3), { disabled: !state.data || state.loading })),
+    footer(textLink(t('back'), () => go(1)), button(t('next'), () => go(3), { disabled: !state.data || state.loading })),
   );
 }
 
@@ -834,7 +1109,7 @@ async function loadFile(file) {
 
   try {
     const data = await readExportFile(file);
-    if (!data.items.length) throw new ReadError('В файле не нашлось ни одной оценки.');
+    if (!data.items.length) throw new ReadError(t('file.empty'));
 
     const switched = data.source !== expectedSource();
     if (switched) state.direction = data.source === 'imdb' ? 'imdb2lb' : 'lb2imdb';
@@ -842,11 +1117,7 @@ async function loadFile(file) {
     render();
 
     if (switched) {
-      showToast(
-        data.source === 'imdb'
-          ? 'Это экспорт IMDb — переключили направление: из IMDb в Letterboxd.'
-          : 'Это экспорт Letterboxd — переключили направление: из Letterboxd в IMDb.',
-      );
+      showToast(t(data.source === 'imdb' ? 'file.switched.imdb' : 'file.switched.letterboxd'));
     }
   } catch (error) {
     if (!(error instanceof ReadError)) console.error(error);
@@ -854,7 +1125,7 @@ async function loadFile(file) {
       loading: false,
       data: null,
       fileName: '',
-      error: error instanceof ReadError ? error.message : 'Не удалось прочитать файл.',
+      error: error instanceof ReadError ? error.message : t('file.unreadable'),
     });
     render();
   }
@@ -880,32 +1151,34 @@ function reviewStep() {
     options = [
       option({
         checked: state.keepExisting,
-        label: 'Не перезаписывать оценки IMDb',
+        label: t('review.keepExisting'),
         onChange: (checked) => (state.keepExisting = checked),
       }),
     ];
   } else {
     if (kinds.film && kinds.series) {
       options = [
-        option({ checked: state.include.film, label: 'Фильмы', count: kinds.film, onChange: toggle('film') }),
-        option({ checked: state.include.series, label: 'Сериалы', count: kinds.series, onChange: toggle('series') }),
+        option({ checked: state.include.film, label: t('review.films'), count: kinds.film, onChange: toggle('film') }),
+        option({ checked: state.include.series, label: t('review.series'), count: kinds.series, onChange: toggle('series') }),
       ];
     }
-    if (kinds.series && state.include.series) hints.push('Letterboxd знает не все сериалы — ненайденные он покажет при импорте.');
-    if (kinds.other) hints.push(`Эпизоды и игры пропустим: на Letterboxd их нет (${kinds.other.toLocaleString('ru')}).`);
+    if (kinds.series && state.include.series) hints.push(t('review.seriesHint'));
+    if (kinds.other) hints.push(t('review.otherHint', { n: kinds.other }));
   }
 
   return h(
     'div',
     {},
-    heading(n ? `${plural(n, RATINGS)} ${isOne(n) ? 'готова' : 'готовы'} к переносу` : 'Нечего переносить'),
-    h('p', { class: 'sub' }, lb ? 'Каждая оценка умножается на 2: ★★★½ → 7.' : 'Каждая оценка делится на 2: 7 → ★★★½.'),
+    heading(n ? t('review.title', { n }) : t('review.nothing')),
+    h('p', { class: 'sub' }, t(lb ? 'review.sub.toImdb' : 'review.sub.toLetterboxd')),
     options.length ? h('div', { class: 'options' }, options) : null,
     hints.length ? h('p', { class: 'hint' }, hints.join(' ')) : null,
     previewList(items, lb),
     footer(
-      textLink('Назад', () => go(2)),
-      lb ? button('Перенести', startTransfer, { disabled: !n }) : button(touch ? 'Сохранить файл' : 'Скачать файл', exportForLetterboxd, { disabled: !n }),
+      textLink(t('back'), () => go(2)),
+      lb
+        ? button(t('review.transfer'), startTransfer, { disabled: !n })
+        : button(t(touch ? 'review.save' : 'review.download'), exportForLetterboxd, { disabled: !n }),
     ),
   );
 }
@@ -926,7 +1199,7 @@ function previewList(items, lb) {
       ),
     ),
   );
-  if (items.length > LIMIT) rows.push(h('div', { class: 'row more' }, `и ещё ${(items.length - LIMIT).toLocaleString('ru')}`));
+  if (items.length > LIMIT) rows.push(h('div', { class: 'row more' }, t('review.more', { n: items.length - LIMIT })));
   return items.length ? h('div', { class: 'list' }, rows) : null;
 }
 
@@ -958,13 +1231,13 @@ async function startTransfer() {
       onProgress: (done, total) => updateProgress({ done, total }),
     });
     state.run = { phase: 'done', report };
-    if (!report.stopped) celebrate([...report.rated, ...report.unchanged], '— оценки уже на IMDb.');
+    if (!report.stopped) celebrate([...report.rated, ...report.unchanged], 'toast.onImdb');
   } catch (error) {
     if (error?.code === 'auth') state.run = { phase: 'login' };
     else if (isAbort(error)) state.run = null;
     else {
       console.error(error);
-      state.run = { phase: 'error', message: error?.message || 'Неизвестная ошибка.' };
+      state.run = { phase: 'error', message: error?.message || t('error.unknown') };
     }
   } finally {
     await Promise.allSettled([imdb.close(), platform.flush()]);
@@ -978,10 +1251,10 @@ function updateProgress(patch) {
   Object.assign(state.run, patch);
   if (!progress) return;
   const { phase, done, total } = state.run;
-  progress.label.textContent = PHASES[phase] ?? '';
+  progress.label.textContent = phase ? t(`phase.${phase}`) : '';
   progress.track.classList.toggle('wait', !total);
   progress.bar.style.width = total ? `${(done / total) * 100}%` : '';
-  progress.count.textContent = total ? `${done.toLocaleString('ru')} из ${total.toLocaleString('ru')}` : '';
+  progress.count.textContent = total ? t('transfer.count', { done, total }) : '';
 }
 
 function transferStep() {
@@ -993,10 +1266,10 @@ function transferStep() {
   if (phase === 'done') return doneScreen(state.run.report);
 
   const stop = button(
-    'Остановить',
+    t('transfer.stop'),
     () => {
       stop.disabled = true;
-      stop.textContent = 'Останавливаем…';
+      stop.textContent = t('transfer.stopping');
       state.run.controller.abort();
     },
     { ghost: true },
@@ -1007,7 +1280,7 @@ function transferStep() {
   const screen = h(
     'div',
     {},
-    heading('Переносим на IMDb'),
+    heading(t('transfer.title')),
     progress.label,
     progress.track,
     progress.count,
@@ -1022,10 +1295,10 @@ function accessScreen() {
   return h(
     'div',
     {},
-    heading('Разрешите доступ к сайтам'),
-    h('p', { class: 'sub' }, 'Расширению нужны imdb.com и letterboxd.com: на первом оно ставит оценки, на втором ищет фильмы. Другие сайты оно не трогает.'),
+    heading(t('access.title')),
+    h('p', { class: 'sub' }, t('access.sub')),
     h('p', { class: 'hint' }, hint('access')),
-    footer(textLink('Назад', () => go(3)), button('Повторить', startTransfer)),
+    footer(textLink(t('back'), () => go(3)), button(t('retry'), startTransfer)),
   );
 }
 
@@ -1033,9 +1306,9 @@ function loginScreen() {
   return h(
     'div',
     {},
-    heading('Войдите в IMDb'),
-    h('p', { class: 'sub gap' }, `Оценки ставятся от вашего аккаунта, поэтому нужен вход на imdb.com в ${platform.safari ? 'Safari' : 'этом браузере'}. Войдите и нажмите «Повторить».`),
-    footer(extLink('Открыть IMDb', LINKS.imdbSignIn), button('Повторить', startTransfer)),
+    heading(t('login.title')),
+    h('p', { class: 'sub gap' }, t('login.sub', { browser: platform.safari ? 'Safari' : t('login.thisBrowser') })),
+    footer(extLink(t('openImdb'), LINKS.imdbSignIn), button(t('retry'), startTransfer)),
   );
 }
 
@@ -1043,16 +1316,16 @@ function errorScreen(message) {
   return h(
     'div',
     {},
-    heading('Не получилось'),
+    heading(t('error.title')),
     h('p', { class: 'sub' }, message),
-    h('p', { class: 'hint' }, 'Уже перенесённое не потеряется: при повторе одинаковые оценки пропускаются.'),
-    footer(textLink('Назад', () => go(3)), button('Повторить', startTransfer)),
+    h('p', { class: 'hint' }, t('error.hint')),
+    footer(textLink(t('back'), () => go(3)), button(t('retry'), startTransfer)),
   );
 }
 
 function stat(label, list, renderItem) {
   if (!list.length) return null;
-  const head = [h('span', {}, label), h('b', {}, list.length.toLocaleString('ru'))];
+  const head = [h('span', {}, label), h('b', {}, formatNumber(list.length))];
   if (!renderItem) return h('div', { class: 'stat' }, head);
   return h('details', {}, h('summary', { class: 'stat' }, head), h('ul', { class: 'mini' }, list.map(renderItem)));
 }
@@ -1060,21 +1333,21 @@ function stat(label, list, renderItem) {
 function doneScreen(report) {
   const problems = report.notFound.length + report.failed.length;
   let sub;
-  if (report.stopped) sub = 'Можно продолжить с того же места: одинаковые оценки пропустим.';
-  else if (problems) sub = 'Почти всё на месте. Что не получилось — ниже: нажмите на название, чтобы оценить вручную.';
-  else if (report.kept.length) sub = 'Где на IMDb уже стояла другая оценка, её оставили — список ниже.';
-  else sub = 'Все оценки на IMDb.';
+  if (report.stopped) sub = t('done.sub.stopped');
+  else if (problems) sub = t('done.sub.problems');
+  else if (report.kept.length) sub = t('done.sub.kept');
+  else sub = t('done.sub.ok');
 
   const rows = [
-    stat('Перенесено', report.rated),
-    stat('Уже совпадали', report.unchanged),
-    stat('Оставили как на IMDb', report.kept, (it) =>
+    stat(t('done.rated'), report.rated),
+    stat(t('done.unchanged'), report.unchanged),
+    stat(t('done.kept'), report.kept, (it) =>
       h('li', {}, h('span', { class: 't' }, titleWithYear(it)), h('span', { class: 'r' }, `IMDb ${it.current} · LB ${formatStars(it.stars)}`)),
     ),
-    stat('Не нашли на IMDb', report.notFound, (it) =>
+    stat(t('done.notFound'), report.notFound, (it) =>
       h('li', {}, h('a', { class: 't', href: LINKS.imdbSearch(it), target: '_blank', rel: 'noreferrer' }, titleWithYear(it)), h('span', { class: 'r' }, formatStars(it.stars))),
     ),
-    stat('Не удалось поставить', report.failed, (it) =>
+    stat(t('done.failed'), report.failed, (it) =>
       h('li', {}, h('a', { class: 't', href: `https://www.imdb.com/title/${it.imdbId}/`, target: '_blank', rel: 'noreferrer' }, titleWithYear(it)), h('span', { class: 'r' }, it.ten)),
     ),
   ].filter(Boolean);
@@ -1082,12 +1355,12 @@ function doneScreen(report) {
   return h(
     'div',
     {},
-    heading(report.stopped ? 'Остановлено' : 'Готово'),
+    heading(t(report.stopped ? 'done.stopped' : 'done.title')),
     h('p', { class: 'sub' }, sub),
     rows.length ? h('div', { class: 'stats' }, rows) : null,
     footer(
-      textLink('Начать заново', restart),
-      report.stopped ? button('Продолжить', startTransfer) : extLink('Открыть IMDb', LINKS.imdbRatings, 'btn'),
+      textLink(t('startOver'), restart),
+      report.stopped ? button(t('done.continue'), startTransfer) : extLink(t('openImdb'), LINKS.imdbRatings, 'btn'),
     ),
   );
 }
@@ -1103,14 +1376,14 @@ function exportForLetterboxd() {
   }));
   saveFiles(state.exported);
   go(4);
-  celebrate(items, '— файл для Letterboxd готов.');
+  celebrate(items, 'toast.fileReady');
 }
 
 const asFile = ({ name, text }) => new File([text], name, { type: 'text/csv' });
 
 /**
  * On a phone a "download" lands somewhere hard to find, so the share sheet
- * goes first: it has «Сохранить в Файлы». Must run inside the click handler.
+ * goes first: it has Save to Files. Must run inside the click handler.
  */
 function saveFiles(files) {
   const shared = files.map(asFile);
@@ -1138,22 +1411,22 @@ function exportStep() {
   return h(
     'div',
     {},
-    heading(many ? 'Файлы готовы' : 'Файл готов'),
-    h(
-      'p',
-      { class: 'sub' },
-      many
-        ? `У Letterboxd лимит 1 МБ на файл, поэтому получилось ${plural(files.length, PARTS)}. Загрузите их по очереди на странице импорта.`
-        : 'Загрузите его на странице импорта Letterboxd. Перед сохранением там будет видно, что нашлось.',
-    ),
+    heading(t(many ? 'export.title.many' : 'export.title.one')),
+    h('p', { class: 'sub' }, many ? t('export.sub.many', { parts: t('parts', { n: files.length }) }) : t('export.sub.one')),
     h(
       'div',
       { class: 'files' },
       files.map((file) =>
-        h('div', { class: 'file' }, h('span', { class: 't' }, file.name), h('span', { class: 'r' }, plural(file.count, RATINGS)), textLink(touch ? 'Сохранить' : 'Скачать', () => saveFiles([file]))),
+        h(
+          'div',
+          { class: 'file' },
+          h('span', { class: 't' }, file.name),
+          h('span', { class: 'r' }, t('ratings', { n: file.count })),
+          textLink(t(touch ? 'export.save' : 'export.download'), () => saveFiles([file])),
+        ),
       ),
     ),
-    footer(textLink('Начать заново', restart), extLink('Открыть импорт', LINKS.letterboxdImport, 'btn')),
+    footer(textLink(t('startOver'), restart), extLink(t('export.openImport'), LINKS.letterboxdImport, 'btn')),
   );
 }
 
@@ -1188,10 +1461,10 @@ function hideToast() {
   }, 200);
 }
 
-async function celebrate(items, tail) {
+async function celebrate(items, messageKey) {
   if (!items.length) return;
   const top = [...items].sort((a, b) => b.ten - a.ten);
-  const toast = showToast(`${titlesPhrase(top)} ${tail}`);
+  const toast = showToast(t(messageKey, { titles: titlesPhrase(top) }));
   toast.setPosters(await platform.fetchPosters(top.slice(0, 3).map((it) => it.imdbId).filter(Boolean)));
 }
 
@@ -1203,6 +1476,7 @@ async function celebrate(items, tail) {
  */
 function mountApp(container, appPlatform) {
   platform = appPlatform;
+  container.lang = language();
 
   const card = h(
     'section',
@@ -1215,13 +1489,13 @@ function mountApp(container, appPlatform) {
     { class: 'toast', role: 'status', hidden: true },
     h('div', { class: 'toast-posters' }),
     h('p', { class: 'toast-text' }),
-    h('button', { type: 'button', class: 'toast-close', 'aria-label': 'Закрыть', onclick: hideToast }, crossIcon(10)),
+    h('button', { type: 'button', class: 'toast-close', 'aria-label': t('close'), onclick: hideToast }, crossIcon(10)),
   );
   container.append(h('main', { class: 'stage' }, h('div', { class: 'band', 'aria-hidden': 'true' }), card, toast));
   els = { card, toast, view: card.querySelector('#view'), dots: [...card.querySelectorAll('.steps i')] };
 
   if (platform.demo) {
-    card.append(h('span', { class: 'badge', title: 'Страница открыта вне расширения: IMDb и Letterboxd имитируются' }, 'демо'));
+    card.append(h('span', { class: 'badge', title: t('demo.title') }, t('demo.badge')));
   }
 
   // Dropping a file anywhere on the first three steps just works.
@@ -1246,6 +1520,7 @@ return { mountApp };
 
 // ── extension/src/imdb.js ───────────────────────────────────────
 const __extension_src_imdb_js = (() => {
+const { t } = __extension_src_i18n_js;
 const { withRetry } = __extension_src_lib_async_js;
 const { HttpError } = __extension_src_lib_http_js;
 // IMDb has no public write API and no import. Ratings are set with the same
@@ -1319,16 +1594,16 @@ const isAuthError = (e) =>
 /** Maps a raw GraphQL response to data or a typed ImdbError. */
 function interpretResponse(response) {
   if (!response || response.status === 0) {
-    throw new ImdbError('network', 'IMDb не отвечает. Проверьте подключение к интернету.');
+    throw new ImdbError('network', t('imdb.network'));
   }
   const { status, json } = response;
   const errors = json?.errors ?? [];
 
-  if (errors.some(isAuthError) || status === 401) throw new ImdbError('auth', 'Нужно войти в IMDb.');
+  if (errors.some(isAuthError) || status === 401) throw new ImdbError('auth', t('imdb.auth'));
   if (status === 429 || status >= 500 || (status === 403 && !json)) {
-    throw new ImdbError('busy', `IMDb временно ограничил запросы (HTTP ${status}).`);
+    throw new ImdbError('busy', t('imdb.busy', { status: String(status) }));
   }
-  if (!json?.data) throw new ImdbError('api', errors[0]?.message ?? `Неожиданный ответ IMDb (HTTP ${status}).`);
+  if (!json?.data) throw new ImdbError('api', errors[0]?.message ?? t('imdb.unexpected', { status: String(status) }));
   return { data: json.data, errors };
 }
 
@@ -1345,11 +1620,11 @@ function waitForLoad(tabId, timeoutMs = 30_000) {
     const onUpdated = (id, info) => {
       if (id === tabId && info.status === 'complete') finish();
     };
-    const timer = setTimeout(() => finish(new ImdbError('network', 'IMDb слишком долго открывается.')), timeoutMs);
+    const timer = setTimeout(() => finish(new ImdbError('network', t('imdb.slow'))), timeoutMs);
     chrome.tabs.onUpdated.addListener(onUpdated);
     chrome.tabs.get(tabId).then(
       (tab) => tab.status === 'complete' && finish(),
-      () => finish(new ImdbError('network', 'Вкладку IMDb закрыли.')),
+      () => finish(new ImdbError('network', t('imdb.tabClosed'))),
     );
   });
 }
@@ -1386,7 +1661,7 @@ function ratingsClient(call) {
     async rate(imdbId, value) {
       const { data, errors } = await call(RATE_TITLE, { rating: value, titleId: imdbId }, 'UpdateTitleRating');
       if (data?.rateTitle?.rating?.value !== value) {
-        throw new ImdbError('api', errors[0]?.message ?? 'IMDb не принял оценку.');
+        throw new ImdbError('api', errors[0]?.message ?? t('imdb.rejected'));
       }
     },
   };
@@ -1437,7 +1712,7 @@ function createImdbSession() {
       }
       return interpretResponse(injected?.[0]?.result);
     }
-    throw new ImdbError('network', 'Не удалось открыть вкладку IMDb.');
+    throw new ImdbError('network', t('imdb.noTab'));
   }
 
   return {
@@ -1511,6 +1786,7 @@ return { ImdbError, requestFromImdbPage, interpretResponse, createPageImdbSessio
 
 // ── extension/src/platform.js ───────────────────────────────────
 const __extension_src_platform_js = (() => {
+const { t } = __extension_src_i18n_js;
 const { createImdbSession, fetchPosters, searchImdb } = __extension_src_imdb_js;
 const { resolveFromLetterboxd } = __extension_src_letterboxd_js;
 const { isAbort, withRetry } = __extension_src_lib_async_js;
@@ -1590,15 +1866,7 @@ function createCachedResolver({ storage, fetchImpl = (...args) => fetch(...args)
   return { resolve, flush };
 }
 
-function safariAccessHint() {
-  if (matchMedia('(pointer: coarse)').matches) {
-    return (
-      'В адресной строке Safari нажмите на значок «аА» или ⧉, выберите Rerate и разрешите доступ ко всем сайтам. ' +
-      'Или: Настройки → Приложения → Safari → Расширения → Rerate → «Другие веб-сайты» → «Разрешить».'
-    );
-  }
-  return 'Нажмите на значок Rerate слева от адресной строки Safari и разрешите доступ ко всем сайтам.';
-}
+const safariAccessHint = () => t(matchMedia('(pointer: coarse)').matches ? 'hint.access.safariTouch' : 'hint.access.safariMac');
 
 function createExtensionPlatform() {
   const safari = isSafari();
@@ -1625,6 +1893,7 @@ return { isExtension, isSafari, requestSiteAccess, createCachedResolver, createE
 
 // ── userscript/src/platform.js ──────────────────────────────────
 const __userscript_src_platform_js = (() => {
+const { t } = __extension_src_i18n_js;
 const { createPageImdbSession, fetchPosters } = __extension_src_imdb_js;
 const { createCachedResolver } = __extension_src_platform_js;
 // The userscript runs on imdb.com itself (Safari on iPhone through the
@@ -1728,13 +1997,8 @@ async function canReachLetterboxd() {
 
 function accessHint() {
   const manager = hasGM() ? GM.info?.scriptHandler : undefined;
-  if (manager && manager !== 'Userscripts') {
-    return `${manager} не пускает скрипт на letterboxd.com. Разрешите ему этот сайт в настройках ${manager} и нажмите «Повторить».`;
-  }
-  return (
-    'Userscripts не может открыть letterboxd.com. Разрешите ему все сайты: ' +
-    'Настройки → Приложения → Safari → Расширения → Userscripts → «Другие веб-сайты» → «Разрешить».'
-  );
+  if (manager && manager !== 'Userscripts') return t('hint.access.manager', { manager });
+  return t('hint.access.userscripts');
 }
 
 function createUserscriptPlatform() {
@@ -1743,7 +2007,7 @@ function createUserscriptPlatform() {
     demo: false,
     safari: false,
     hints: {
-      transfer: 'Оценки ставятся прямо с этой страницы. Пока идёт перенос, не закрывайте её и не уходите на другие вкладки.',
+      transfer: t('hint.transfer.page'),
       access: accessHint(),
     },
     requestAccess: canReachLetterboxd,
@@ -2357,6 +2621,7 @@ details[open] > summary.stat b::after { transform: rotate(-135deg) translate(-2p
 }
 `;
 const { mountApp } = __extension_src_app_js;
+const { t } = __extension_src_i18n_js;
 const { crossIcon, h, svg } = __extension_src_lib_dom_js;
 const { createUserscriptPlatform } = __userscript_src_platform_js;
 const ownCss = `/* Userscript only. It comes before app.css: \`all: initial\` cuts off whatever
@@ -2475,7 +2740,7 @@ function start() {
   // Own styles first: they reset what the page would pass down, then app.css builds on top.
   shadow.append(h('style', {}, ownCss, appCss));
 
-  const launcher = h('button', { type: 'button', class: 'launcher', title: 'Rerate', 'aria-label': 'Перенести оценки (Rerate)' }, arrowsIcon());
+  const launcher = h('button', { type: 'button', class: 'launcher', title: 'Rerate', 'aria-label': t('launcher.label') }, arrowsIcon());
   const overlay = h('div', { class: 'overlay', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Rerate', hidden: true });
   shadow.append(launcher, overlay);
   keepAttached(host);
@@ -2490,7 +2755,7 @@ function start() {
       const page = h('div', { class: 'page' });
       overlay.append(page);
       const { card } = mountApp(page, createUserscriptPlatform());
-      card.append(h('button', { type: 'button', class: 'close', 'aria-label': 'Закрыть', onclick: close }, crossIcon(10)));
+      card.append(h('button', { type: 'button', class: 'close', 'aria-label': t('close'), onclick: close }, crossIcon(10)));
       mounted = true;
     }
     overlay.hidden = false;

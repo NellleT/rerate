@@ -12,6 +12,7 @@
 		5E000000000000000000004B /* background.js in Resources */ = {isa = PBXBuildFile; fileRef = 5E0000000000000000000046 /* background.js */; };
 		5E000000000000000000004C /* src in Resources */ = {isa = PBXBuildFile; fileRef = 5E0000000000000000000047 /* src */; };
 		5E000000000000000000004D /* icons in Resources */ = {isa = PBXBuildFile; fileRef = 5E0000000000000000000048 /* icons */; };
+		5E0000000000000000000068 /* _locales in Resources */ = {isa = PBXBuildFile; fileRef = 5E0000000000000000000067 /* _locales */; };
 		5E000000000000000000004E /* RerateSafari.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 5E0000000000000000000040 /* RerateSafari.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		5E000000000000000000005A /* manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = 5E0000000000000000000062 /* manifest.json */; };
 		5E000000000000000000005B /* popup.html in Resources */ = {isa = PBXBuildFile; fileRef = 5E0000000000000000000063 /* popup.html */; };
@@ -59,6 +60,7 @@
 		5E0000000000000000000046 /* background.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = background.js; sourceTree = "<group>"; };
 		5E0000000000000000000047 /* src */ = {isa = PBXFileReference; lastKnownFileType = folder; path = src; sourceTree = "<group>"; };
 		5E0000000000000000000048 /* icons */ = {isa = PBXFileReference; lastKnownFileType = folder; path = icons; sourceTree = "<group>"; };
+		5E0000000000000000000067 /* _locales */ = {isa = PBXFileReference; lastKnownFileType = folder; path = _locales; sourceTree = "<group>"; };
 		5E0000000000000000000062 /* manifest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = manifest.json; sourceTree = "<group>"; };
 		5E0000000000000000000063 /* popup.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = popup.html; sourceTree = "<group>"; };
 		5E0000000000000000000064 /* popup.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = popup.js; sourceTree = "<group>"; };
@@ -145,6 +147,7 @@
 				5E0000000000000000000046 /* background.js */,
 				5E0000000000000000000047 /* src */,
 				5E0000000000000000000048 /* icons */,
+				5E0000000000000000000067 /* _locales */,
 			);
 			name = "Shared with the Chrome extension";
 			path = ../extension;
@@ -290,6 +293,7 @@
 				5E000000000000000000004B /* background.js in Resources */,
 				5E000000000000000000004C /* src in Resources */,
 				5E000000000000000000004D /* icons in Resources */,
+				5E0000000000000000000068 /* _locales in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

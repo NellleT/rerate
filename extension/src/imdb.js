@@ -3,6 +3,7 @@
 // an imdb.com tab — so the request carries the user's own login session and
 // we never see or need a password.
 
+import { t } from './i18n.js';
 import { withRetry } from './lib/async.js';
 import { HttpError } from './lib/http.js';
 
@@ -71,16 +72,16 @@ const isAuthError = (e) =>
 /** Maps a raw GraphQL response to data or a typed ImdbError. */
 export function interpretResponse(response) {
   if (!response || response.status === 0) {
-    throw new ImdbError('network', 'IMDb не отвечает. Проверьте подключение к интернету.');
+    throw new ImdbError('network', t('imdb.network'));
   }
   const { status, json } = response;
   const errors = json?.errors ?? [];
 
-  if (errors.some(isAuthError) || status === 401) throw new ImdbError('auth', 'Нужно войти в IMDb.');
+  if (errors.some(isAuthError) || status === 401) throw new ImdbError('auth', t('imdb.auth'));
   if (status === 429 || status >= 500 || (status === 403 && !json)) {
-    throw new ImdbError('busy', `IMDb временно ограничил запросы (HTTP ${status}).`);
+    throw new ImdbError('busy', t('imdb.busy', { status: String(status) }));
   }
-  if (!json?.data) throw new ImdbError('api', errors[0]?.message ?? `Неожиданный ответ IMDb (HTTP ${status}).`);
+  if (!json?.data) throw new ImdbError('api', errors[0]?.message ?? t('imdb.unexpected', { status: String(status) }));
   return { data: json.data, errors };
 }
 
@@ -97,11 +98,11 @@ function waitForLoad(tabId, timeoutMs = 30_000) {
     const onUpdated = (id, info) => {
       if (id === tabId && info.status === 'complete') finish();
     };
-    const timer = setTimeout(() => finish(new ImdbError('network', 'IMDb слишком долго открывается.')), timeoutMs);
+    const timer = setTimeout(() => finish(new ImdbError('network', t('imdb.slow'))), timeoutMs);
     chrome.tabs.onUpdated.addListener(onUpdated);
     chrome.tabs.get(tabId).then(
       (tab) => tab.status === 'complete' && finish(),
-      () => finish(new ImdbError('network', 'Вкладку IMDb закрыли.')),
+      () => finish(new ImdbError('network', t('imdb.tabClosed'))),
     );
   });
 }
@@ -138,7 +139,7 @@ function ratingsClient(call) {
     async rate(imdbId, value) {
       const { data, errors } = await call(RATE_TITLE, { rating: value, titleId: imdbId }, 'UpdateTitleRating');
       if (data?.rateTitle?.rating?.value !== value) {
-        throw new ImdbError('api', errors[0]?.message ?? 'IMDb не принял оценку.');
+        throw new ImdbError('api', errors[0]?.message ?? t('imdb.rejected'));
       }
     },
   };
@@ -189,7 +190,7 @@ export function createImdbSession() {
       }
       return interpretResponse(injected?.[0]?.result);
     }
-    throw new ImdbError('network', 'Не удалось открыть вкладку IMDb.');
+    throw new ImdbError('network', t('imdb.noTab'));
   }
 
   return {

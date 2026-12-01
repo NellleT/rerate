@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -34,7 +34,8 @@
   <script src="popup.js" defer></script>
 </head>
 <body>
-  <button type="button" id="open">Открыть Rerate</button>
-  <p>Перенос откроется в новой вкладке.</p>
+  <!-- popup.js swaps in the user's language from _locales -->
+  <button type="button" id="open" data-i18n="popupOpen">Open Rerate</button>
+  <p data-i18n="popupNote">Rerate opens in a new tab.</p>
 </body>
 </html>

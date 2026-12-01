@@ -1,6 +1,7 @@
 // Stand-in platform for opening app.html outside the extension (npm run demo):
 // same UI and flow, but IMDb and Letterboxd are simulated. Nothing is sent anywhere.
 
+import { t } from './i18n.js';
 import { sleep } from './lib/async.js';
 
 const hash = (s) => [...String(s)].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7);
@@ -35,7 +36,7 @@ export function createDemoPlatform() {
         },
         async rate(id) {
           await sleep(30 + Math.random() * 60);
-          if (hash(id) % 61 === 0) throw Object.assign(new Error('IMDb не принял оценку.'), { code: 'api' });
+          if (hash(id) % 61 === 0) throw Object.assign(new Error(t('imdb.rejected')), { code: 'api' });
         },
         async close() {},
       };

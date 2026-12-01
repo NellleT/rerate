@@ -3,6 +3,8 @@
 
 import { mountApp } from './app.js';
 import { createDemoPlatform } from './demo.js';
+import { language } from './i18n.js';
 import { createExtensionPlatform, isExtension } from './platform.js';
 
+document.documentElement.lang = language();
 mountApp(document.body, isExtension() ? createExtensionPlatform() : createDemoPlatform());

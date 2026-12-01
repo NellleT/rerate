@@ -1,0 +1,14 @@
+{
+  "description": {
+    "message": "Moves film and TV ratings between Letterboxd and IMDb: ★★★½ = 7/10."
+  },
+  "actionTitle": {
+    "message": "Move ratings"
+  },
+  "popupOpen": {
+    "message": "Open Rerate"
+  },
+  "popupNote": {
+    "message": "Rerate opens in a new tab."
+  }
+}

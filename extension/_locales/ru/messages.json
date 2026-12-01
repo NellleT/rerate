@@ -1,0 +1,14 @@
+{
+  "description": {
+    "message": "Переносит оценки фильмов и сериалов между Letterboxd и IMDb: ★★★½ = 7/10."
+  },
+  "actionTitle": {
+    "message": "Перенести оценки"
+  },
+  "popupOpen": {
+    "message": "Открыть Rerate"
+  },
+  "popupNote": {
+    "message": "Перенос откроется в новой вкладке."
+  }
+}

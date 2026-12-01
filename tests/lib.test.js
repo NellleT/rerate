@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { setLanguage } from '../extension/src/i18n.js';
 import { isAbort, runPool, sleep, withRetry } from '../extension/src/lib/async.js';
 import { parseCsv, parseCsvRecords } from '../extension/src/lib/csv.js';
-import { plural, titlesPhrase } from '../extension/src/lib/text.js';
+import { titlesPhrase } from '../extension/src/lib/text.js';
 import { listZip, readZipEntry } from '../extension/src/lib/zip.js';
 import { makeZip } from './helpers/make-zip.js';
 
@@ -34,15 +35,16 @@ test('zip: rejects non-zip data', () => {
   assert.throws(() => listZip(new TextEncoder().encode('not a zip at all, just text').buffer));
 });
 
-test('text: Russian plurals and title phrases', () => {
-  assert.equal(plural(1, ['оценка', 'оценки', 'оценок']), '1 оценка');
-  assert.equal(plural(3, ['оценка', 'оценки', 'оценок']), '3 оценки');
-  assert.equal(plural(11, ['оценка', 'оценки', 'оценок']), '11 оценок');
-  assert.equal(plural(21, ['оценка', 'оценки', 'оценок']), '21 оценка');
+test('text: title phrases in both languages', () => {
   const items = ['Дюна', 'Матрица', 'Чужой', 'Жара'].map((title) => ({ title }));
+  setLanguage('ru');
   assert.equal(titlesPhrase(items), '«Дюна», «Матрица» и ещё 2');
   assert.equal(titlesPhrase(items.slice(0, 2)), '«Дюна» и «Матрица»');
   assert.equal(titlesPhrase(items.slice(0, 1)), '«Дюна»');
+  setLanguage('en');
+  assert.equal(titlesPhrase(items), '“Дюна”, “Матрица” and 2 more');
+  assert.equal(titlesPhrase(items.slice(0, 2)), '“Дюна” and “Матрица”');
+  assert.equal(titlesPhrase([]), '');
 });
 
 test('async: pool respects concurrency and reports progress', async () => {

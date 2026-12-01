@@ -6,6 +6,7 @@
 
 /* global GM, GM_xmlhttpRequest */
 
+import { t } from '../../extension/src/i18n.js';
 import { createPageImdbSession, fetchPosters } from '../../extension/src/imdb.js';
 import { createCachedResolver } from '../../extension/src/platform.js';
 
@@ -101,13 +102,8 @@ async function canReachLetterboxd() {
 
 function accessHint() {
   const manager = hasGM() ? GM.info?.scriptHandler : undefined;
-  if (manager && manager !== 'Userscripts') {
-    return `${manager} не пускает скрипт на letterboxd.com. Разрешите ему этот сайт в настройках ${manager} и нажмите «Повторить».`;
-  }
-  return (
-    'Userscripts не может открыть letterboxd.com. Разрешите ему все сайты: ' +
-    'Настройки → Приложения → Safari → Расширения → Userscripts → «Другие веб-сайты» → «Разрешить».'
-  );
+  if (manager && manager !== 'Userscripts') return t('hint.access.manager', { manager });
+  return t('hint.access.userscripts');
 }
 
 export function createUserscriptPlatform() {
@@ -116,7 +112,7 @@ export function createUserscriptPlatform() {
     demo: false,
     safari: false,
     hints: {
-      transfer: 'Оценки ставятся прямо с этой страницы. Пока идёт перенос, не закрывайте её и не уходите на другие вкладки.',
+      transfer: t('hint.transfer.page'),
       access: accessHint(),
     },
     requestAccess: canReachLetterboxd,

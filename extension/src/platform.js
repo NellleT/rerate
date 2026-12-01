@@ -1,6 +1,7 @@
 // Everything that touches the network or chrome.* lives behind this seam,
 // so the UI can also run outside the extension (see demo.js and userscript/).
 
+import { t } from './i18n.js';
 import { createImdbSession, fetchPosters, searchImdb } from './imdb.js';
 import { resolveFromLetterboxd } from './letterboxd.js';
 import { isAbort, withRetry } from './lib/async.js';
@@ -77,15 +78,7 @@ export function createCachedResolver({ storage, fetchImpl = (...args) => fetch(.
   return { resolve, flush };
 }
 
-function safariAccessHint() {
-  if (matchMedia('(pointer: coarse)').matches) {
-    return (
-      'В адресной строке Safari нажмите на значок «аА» или ⧉, выберите Rerate и разрешите доступ ко всем сайтам. ' +
-      'Или: Настройки → Приложения → Safari → Расширения → Rerate → «Другие веб-сайты» → «Разрешить».'
-    );
-  }
-  return 'Нажмите на значок Rerate слева от адресной строки Safari и разрешите доступ ко всем сайтам.';
-}
+const safariAccessHint = () => t(matchMedia('(pointer: coarse)').matches ? 'hint.access.safariTouch' : 'hint.access.safariMac');
 
 export function createExtensionPlatform() {
   const safari = isSafari();

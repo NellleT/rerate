@@ -4,6 +4,7 @@
 //   { key, title, year, stars, ten, imdbId, letterboxdUri, kind, date }
 //   kind: 'film' | 'series' | 'other' (episodes, games — Letterboxd has none)
 
+import { t } from './i18n.js';
 import { parseCsvRecords } from './lib/csv.js';
 import { listZip, readZipEntry } from './lib/zip.js';
 import { starsToTen, tenToStars } from './rating.js';
@@ -33,7 +34,7 @@ async function readLetterboxdZip(buffer) {
   try {
     entries = listZip(buffer);
   } catch {
-    throw new ReadError('Не удалось открыть архив. Попробуйте загрузить ratings.csv из него.');
+    throw new ReadError(t('read.badZip'));
   }
 
   // The archive also has deleted/ and orphaned/ folders with their own CSVs.
@@ -42,7 +43,7 @@ async function readLetterboxdZip(buffer) {
     .filter((e) => !/(^|\/)(deleted|orphaned)\//.test(e.name))
     .sort((a, b) => a.name.length - b.name.length)[0];
 
-  if (!ratings) throw new ReadError('В архиве нет ratings.csv — это точно экспорт Letterboxd?');
+  if (!ratings) throw new ReadError(t('read.noRatingsCsv'));
   return parseExportText(decodeText(await readZipEntry(buffer, ratings)));
 }
 
@@ -51,12 +52,12 @@ export function parseExportText(text) {
   const has = (name) => headers.includes(name);
 
   if (has('Const') && has('Your Rating')) return { source: 'imdb', items: fromImdb(records) };
-  if (has('Const')) throw new ReadError('В этом списке IMDb нет ваших оценок. Нужен экспорт со страницы Your ratings.');
+  if (has('Const')) throw new ReadError(t('read.imdbList'));
   if (has('Letterboxd URI') && has('Rating')) {
     return { source: 'letterboxd', items: fromLetterboxd(records, has('Watched Date')) };
   }
-  if (has('Letterboxd URI')) throw new ReadError('В этом файле нет оценок. Нужен ratings.csv или весь ZIP-архив экспорта.');
-  throw new ReadError('Не похоже на экспорт Letterboxd или IMDb.');
+  if (has('Letterboxd URI')) throw new ReadError(t('read.letterboxdNoRatings'));
+  throw new ReadError(t('read.unknown'));
 }
 
 function fromLetterboxd(records, isDiary) {

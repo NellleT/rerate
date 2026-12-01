@@ -1,17 +1,9 @@
-const rules = new Intl.PluralRules('ru');
+import { t } from '../i18n.js';
 
-/** plural(5, ['оценка', 'оценки', 'оценок']) → "5 оценок" */
-export function plural(n, [one, few, many]) {
-  const word = { one, few, many }[rules.select(n)] ?? few;
-  return `${n.toLocaleString('ru')} ${word}`;
-}
-
-export const isOne = (n) => rules.select(n) === 'one';
-
-/** «Дюна», «Матрица» и ещё 410 */
+/** «Дюна», «Матрица» и ещё 410 · “Dune”, “The Matrix” and 410 more */
 export function titlesPhrase(items) {
-  const names = items.slice(0, 2).map((item) => `«${item.title}»`);
-  const rest = items.length - names.length;
-  if (rest > 0) return `${names.join(', ')} и ещё ${rest.toLocaleString('ru')}`;
-  return names.join(' и ');
+  const [a, b] = items.slice(0, 2).map((item) => t('titles.quote', { title: item.title }));
+  const rest = items.length - 2;
+  if (rest > 0) return t('titles.more', { a, b, n: rest });
+  return b ? t('titles.two', { a, b }) : (a ?? '');
 }

@@ -1,4 +1,4 @@
-:root {
+:root, :host {
   --bg: #f1f3fa;
   --band: #e4e6f1;
   --card: #ffffff;
@@ -18,7 +18,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root, :host {
     --bg: #0e0f14;
     --band: #15161e;
     --card: #1a1b24;
@@ -40,9 +40,13 @@
 
 * { box-sizing: border-box; }
 
+/* Classes below set display, which would otherwise beat the hidden attribute
+   (an invisible toast would then still catch taps at the bottom of a phone screen). */
+[hidden] { display: none !important; }
+
 html, body { margin: 0; }
 
-body {
+body, .page {
   min-height: 100vh;
   display: grid;
   grid-template-columns: minmax(0, 380px);
@@ -580,7 +584,7 @@ details[open] > summary.stat b::after { transform: rotate(-135deg) translate(-2p
 }
 
 @media (max-width: 420px) {
-  body { padding-top: 32px; }
+  body, .page { padding-top: 32px; }
   .card { padding: 34px 24px 30px; }
   .band { display: none; }
 }

@@ -1,14 +1,18 @@
-import { createDemoPlatform } from './demo.js';
+// The whole interface: four steps in one card. It knows nothing about where it
+// runs; everything that does (network, storage, wording) comes from `platform`:
+// the extension (platform.js), the demo (demo.js) or the userscript.
+
 import { buildLetterboxdImport } from './letterboxd.js';
 import { isAbort } from './lib/async.js';
-import { h } from './lib/dom.js';
+import { crossIcon, h } from './lib/dom.js';
 import { isOne, plural, titlesPhrase } from './lib/text.js';
-import { createExtensionPlatform, isExtension } from './platform.js';
 import { formatStars } from './rating.js';
 import { readExportFile, ReadError } from './readers.js';
 import { transferToImdb } from './transfer.js';
 
-const platform = isExtension() ? createExtensionPlatform() : createDemoPlatform();
+// One interface per page, set by mountApp().
+let platform = null;
+let els = null;
 
 const LINKS = {
   letterboxdExport: 'https://letterboxd.com/settings/data/',
@@ -28,12 +32,12 @@ const PHASES = {
   rate: 'Ставим оценки',
 };
 
-const els = {
-  card: document.querySelector('.card'),
-  view: document.getElementById('view'),
-  dots: [...document.querySelectorAll('.steps i')],
-  toast: document.getElementById('toast'),
+// Wording that depends on where the app runs; a platform can override any of it.
+const DEFAULT_HINTS = {
+  transfer: 'В фоне откроется вкладка IMDb — через неё ставятся оценки. Она закроется сама, а эту страницу пока не закрывайте.',
+  access: 'Откройте меню расширений справа от адресной строки и разрешите Rerate доступ к сайтам.',
 };
+const hint = (key) => platform.hints?.[key] ?? DEFAULT_HINTS[key];
 
 const initialState = () => ({
   step: 1,
@@ -231,14 +235,6 @@ async function loadFile(file) {
   }
 }
 
-// Dropping a file anywhere on the first three steps just works.
-window.addEventListener('dragover', (e) => e.preventDefault());
-window.addEventListener('drop', (e) => {
-  e.preventDefault();
-  const file = e.dataTransfer?.files?.[0];
-  if (file && state.step <= 3 && !state.loading) loadFile(file);
-});
-
 // ── 3. Review ──────────────────────────────────────────
 
 function reviewStep() {
@@ -390,7 +386,7 @@ function transferStep() {
     progress.label,
     progress.track,
     progress.count,
-    h('p', { class: 'hint' }, 'В фоне откроется вкладка IMDb — через неё ставятся оценки. Она закроется сама, а эту страницу пока не закрывайте.'),
+    h('p', { class: 'hint' }, hint('transfer')),
     footer(null, stop),
   );
   updateProgress({});
@@ -398,20 +394,12 @@ function transferStep() {
 }
 
 function accessScreen() {
-  let how = 'Откройте меню расширений справа от адресной строки и разрешите Rerate доступ к сайтам.';
-  if (platform.safari && touch) {
-    how =
-      'В адресной строке Safari нажмите на значок «аА» или ⧉, выберите Rerate и разрешите доступ ко всем сайтам. ' +
-      'Или: Настройки → Приложения → Safari → Расширения → Rerate → «Другие веб-сайты» → «Разрешить».';
-  } else if (platform.safari) {
-    how = 'Нажмите на значок Rerate слева от адресной строки Safari и разрешите доступ ко всем сайтам.';
-  }
   return h(
     'div',
     {},
     heading('Разрешите доступ к сайтам'),
     h('p', { class: 'sub' }, 'Расширению нужны imdb.com и letterboxd.com: на первом оно ставит оценки, на втором ищет фильмы. Другие сайты оно не трогает.'),
-    h('p', { class: 'hint' }, how),
+    h('p', { class: 'hint' }, hint('access')),
     footer(textLink('Назад', () => go(3)), button('Повторить', startTransfer)),
   );
 }
@@ -478,10 +466,6 @@ function doneScreen(report) {
     ),
   );
 }
-
-window.addEventListener('beforeunload', (e) => {
-  if (state.run?.controller && !state.run.controller.signal.aborted) e.preventDefault();
-});
 
 // ── 4b. IMDb → Letterboxd ──────────────────────────────
 
@@ -586,14 +570,49 @@ async function celebrate(items, tail) {
   toast.setPosters(await platform.fetchPosters(top.slice(0, 3).map((it) => it.imdbId).filter(Boolean)));
 }
 
-els.toast.querySelector('.toast-close').addEventListener('click', hideToast);
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') hideToast();
-});
-
 // ── Boot ───────────────────────────────────────────────
 
-if (platform.demo) {
-  els.card.append(h('span', { class: 'badge', title: 'Страница открыта вне расширения: IMDb и Letterboxd имитируются' }, 'демо'));
+/**
+ * Builds the card inside `container` and shows step 1.
+ * @returns {{ card: HTMLElement }} so the host page can add its own controls
+ */
+export function mountApp(container, appPlatform) {
+  platform = appPlatform;
+
+  const card = h(
+    'section',
+    { class: 'card' },
+    h('div', { class: 'steps', 'aria-hidden': 'true' }, [1, 2, 3, 4].map(() => h('i'))),
+    h('div', { id: 'view' }),
+  );
+  const toast = h(
+    'aside',
+    { class: 'toast', role: 'status', hidden: true },
+    h('div', { class: 'toast-posters' }),
+    h('p', { class: 'toast-text' }),
+    h('button', { type: 'button', class: 'toast-close', 'aria-label': 'Закрыть', onclick: hideToast }, crossIcon(10)),
+  );
+  container.append(h('main', { class: 'stage' }, h('div', { class: 'band', 'aria-hidden': 'true' }), card, toast));
+  els = { card, toast, view: card.querySelector('#view'), dots: [...card.querySelectorAll('.steps i')] };
+
+  if (platform.demo) {
+    card.append(h('span', { class: 'badge', title: 'Страница открыта вне расширения: IMDb и Letterboxd имитируются' }, 'демо'));
+  }
+
+  // Dropping a file anywhere on the first three steps just works.
+  container.addEventListener('dragover', (e) => e.preventDefault());
+  container.addEventListener('drop', (e) => {
+    e.preventDefault();
+    const file = e.dataTransfer?.files?.[0];
+    if (file && state.step <= 3 && !state.loading) loadFile(file);
+  });
+  container.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') hideToast();
+  });
+  addEventListener('beforeunload', (e) => {
+    if (state.run?.controller && !state.run.controller.signal.aborted) e.preventDefault();
+  });
+
+  render();
+  return { card };
 }
-render();

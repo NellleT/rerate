@@ -1,0 +1,60 @@
+/* Userscript only. It comes before app.css: `all: initial` cuts off whatever
+   IMDb's page passes down, and app.css then sets everything up again. */
+
+:host { all: initial; }
+
+/* ⇄ in the corner of every IMDb page, drawn like the app icon. */
+.launcher {
+  position: fixed;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 2147483646;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 13px;
+  background: #1b1a2a;
+  color: #fff;
+  box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.18);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.15s ease;
+}
+
+.launcher:active { transform: scale(0.94); }
+
+/* The card over the page: the same layout app.html has in its own tab. */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  background: var(--bg);
+  animation: enter 0.2s ease-out;
+}
+
+.overlay > .page { min-height: 100%; }
+
+/* × in the card's corner, the same as on the toast. */
+.close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--wash);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.close:hover { background: var(--line); }

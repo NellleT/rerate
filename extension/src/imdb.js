@@ -32,11 +32,12 @@ export class ImdbError extends Error {
 const retryable = (e) => e?.code === 'busy' || e?.code === 'network';
 
 /**
- * Injected into the imdb.com tab. Must be self-contained: it is serialized
- * and runs in the page's content-script world, where requests to the API go
- * out with the page's origin and cookies, exactly like the site's own.
+ * Sends one GraphQL request from an imdb.com page. Must be self-contained: the
+ * extension serializes it into an imdb.com tab, the userscript calls it as is.
+ * Either way it runs on imdb.com, so the request goes out with the page's
+ * origin and cookies, exactly like the site's own.
  */
-async function requestFromImdbPage(body) {
+export async function requestFromImdbPage(body) {
   const sessionId = document.cookie
     .split(';')
     .map((c) => c.trim().split('='))
@@ -105,6 +106,54 @@ function waitForLoad(tabId, timeoutMs = 30_000) {
   });
 }
 
+/**
+ * The user's ratings on IMDb, over any `call(query, variables, operationName)`
+ * that returns interpretResponse() output.
+ */
+function ratingsClient(call) {
+  async function getMyRatings(ids, { signal, onProgress } = {}) {
+    const ratings = new Map();
+    for (let i = 0; i < ids.length; i += BATCH) {
+      signal?.throwIfAborted();
+      const { data } = await withRetry(
+        () => call(MY_RATINGS, { ids: ids.slice(i, i + BATCH) }, 'MyRatings'),
+        { signal, isRetryable: retryable },
+      );
+      for (const title of data.titles ?? []) {
+        if (title?.id) ratings.set(title.id, title.userRating?.value ?? null);
+      }
+      onProgress?.(Math.min(i + BATCH, ids.length), ids.length);
+    }
+    return ratings;
+  }
+
+  return {
+    getMyRatings,
+
+    /** Throws ImdbError('auth') when the browser isn't signed in to IMDb. */
+    async checkAuth() {
+      await getMyRatings(['tt0111161']);
+    },
+
+    async rate(imdbId, value) {
+      const { data, errors } = await call(RATE_TITLE, { rating: value, titleId: imdbId }, 'UpdateTitleRating');
+      if (data?.rateTitle?.rating?.value !== value) {
+        throw new ImdbError('api', errors[0]?.message ?? 'IMDb не принял оценку.');
+      }
+    },
+  };
+}
+
+/** For code that already runs on imdb.com (the userscript): requests go straight from the page. */
+export function createPageImdbSession() {
+  const call = async (query, variables, operationName) =>
+    interpretResponse(await requestFromImdbPage({ query, variables, operationName }));
+  return {
+    ...ratingsClient(call),
+    async close() {},
+  };
+}
+
 /** A background imdb.com tab used as the "client" for authenticated requests. */
 export function createImdbSession() {
   let tabId = null;
@@ -143,36 +192,8 @@ export function createImdbSession() {
     throw new ImdbError('network', 'Не удалось открыть вкладку IMDb.');
   }
 
-  async function getMyRatings(ids, { signal, onProgress } = {}) {
-    const ratings = new Map();
-    for (let i = 0; i < ids.length; i += BATCH) {
-      signal?.throwIfAborted();
-      const { data } = await withRetry(
-        () => call(MY_RATINGS, { ids: ids.slice(i, i + BATCH) }, 'MyRatings'),
-        { signal, isRetryable: retryable },
-      );
-      for (const title of data.titles ?? []) {
-        if (title?.id) ratings.set(title.id, title.userRating?.value ?? null);
-      }
-      onProgress?.(Math.min(i + BATCH, ids.length), ids.length);
-    }
-    return ratings;
-  }
-
   return {
-    getMyRatings,
-
-    /** Throws ImdbError('auth') when the browser isn't signed in to IMDb. */
-    async checkAuth() {
-      await getMyRatings(['tt0111161']);
-    },
-
-    async rate(imdbId, value) {
-      const { data, errors } = await call(RATE_TITLE, { rating: value, titleId: imdbId }, 'UpdateTitleRating');
-      if (data?.rateTitle?.rating?.value !== value) {
-        throw new ImdbError('api', errors[0]?.message ?? 'IMDb не принял оценку.');
-      }
-    },
+    ...ratingsClient(call),
 
     async close() {
       if (tabId !== null) await chrome.tabs.remove(tabId).catch(() => {});

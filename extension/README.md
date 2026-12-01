@@ -21,7 +21,8 @@ manifest.json       разрешения и точка входа
 background.js       клик по иконке открывает app.html во вкладке
 app.html, app.css   интерфейс
 src/
-  app.js            шаги и состояние интерфейса
+  main.js           точка входа app.html: расширение или демо
+  app.js            шаги и состояние интерфейса; mountApp() рисует карточку где угодно
   readers.js        экспорт Letterboxd (ZIP/CSV) и IMDb (CSV) → общий список
   rating.js         ★ × 2 ⇄ /10
   letterboxd.js     ссылка Letterboxd → ID IMDb, файл для импорта в Letterboxd
@@ -29,8 +30,10 @@ src/
   transfer.js       Letterboxd → IMDb: найти → сверить → поставить
   platform.js       сеть и chrome.* в одном месте
   demo.js           имитация IMDb и Letterboxd для npm run demo
-../ios/RerateSafari/  манифест и всплывающее окно для Safari, остальное берётся отсюда
   lib/              csv, zip, пул промисов с повторами, dom, тексты
+
+../ios/RerateSafari/  манифест и всплывающее окно для Safari, остальное берётся отсюда
+../userscript/        юзерскрипт: тот же код одним файлом для imdb.com
 ```
 
 ## Разработка

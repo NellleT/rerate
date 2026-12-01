@@ -1,5 +1,5 @@
 // Everything that touches the network or chrome.* lives behind this seam,
-// so the UI can also run outside the extension (see demo.js).
+// so the UI can also run outside the extension (see demo.js and userscript/).
 
 import { createImdbSession, fetchPosters, searchImdb } from './imdb.js';
 import { resolveFromLetterboxd } from './letterboxd.js';
@@ -29,23 +29,25 @@ export async function requestSiteAccess() {
   }
 }
 
-export function createExtensionPlatform() {
-  // Letterboxd URI → IMDb ID never changes, so a re-run skips the lookups.
+/**
+ * Item → IMDb ID: the export's own ID, else the Letterboxd film page, else
+ * IMDb search. Letterboxd URI → IMDb ID never changes, so answers are kept in
+ * `storage` ({ get(): Promise<object|undefined>, set(object): Promise }) and
+ * a re-run skips the lookups.
+ */
+export function createCachedResolver({ storage, fetchImpl = (...args) => fetch(...args) }) {
   let cache = null;
   let unsaved = 0;
 
   async function loadCache() {
-    if (!cache) {
-      const stored = await chrome.storage.local.get(CACHE_KEY);
-      cache = new Map(Object.entries(stored[CACHE_KEY] ?? {}));
-    }
+    if (!cache) cache = new Map(Object.entries((await storage.get().catch(() => null)) ?? {}));
     return cache;
   }
 
   async function flush() {
     if (!cache || !unsaved) return;
     unsaved = 0;
-    await chrome.storage.local.set({ [CACHE_KEY]: Object.fromEntries(cache) });
+    await storage.set(Object.fromEntries(cache));
   }
 
   const attempt = (fn, signal) =>
@@ -62,8 +64,8 @@ export function createExtensionPlatform() {
     if (uri && known.has(uri)) return known.get(uri);
 
     let imdbId = null;
-    if (uri) imdbId = await attempt(() => resolveFromLetterboxd(uri, { signal }), signal);
-    if (!imdbId) imdbId = await attempt(() => searchImdb(item.title, item.year, { signal }), signal);
+    if (uri) imdbId = await attempt(() => resolveFromLetterboxd(uri, { signal, fetchImpl }), signal);
+    if (!imdbId) imdbId = await attempt(() => searchImdb(item.title, item.year, { signal, fetchImpl }), signal);
 
     if (imdbId && uri) {
       known.set(uri, imdbId);
@@ -72,9 +74,32 @@ export function createExtensionPlatform() {
     return imdbId;
   }
 
+  return { resolve, flush };
+}
+
+function safariAccessHint() {
+  if (matchMedia('(pointer: coarse)').matches) {
+    return (
+      'В адресной строке Safari нажмите на значок «аА» или ⧉, выберите Rerate и разрешите доступ ко всем сайтам. ' +
+      'Или: Настройки → Приложения → Safari → Расширения → Rerate → «Другие веб-сайты» → «Разрешить».'
+    );
+  }
+  return 'Нажмите на значок Rerate слева от адресной строки Safari и разрешите доступ ко всем сайтам.';
+}
+
+export function createExtensionPlatform() {
+  const safari = isSafari();
+  const { resolve, flush } = createCachedResolver({
+    storage: {
+      get: async () => (await chrome.storage.local.get(CACHE_KEY))[CACHE_KEY],
+      set: (value) => chrome.storage.local.set({ [CACHE_KEY]: value }),
+    },
+  });
+
   return {
     demo: false,
-    safari: isSafari(),
+    safari,
+    hints: safari ? { access: safariAccessHint() } : {},
     requestAccess: requestSiteAccess,
     resolve,
     flush,

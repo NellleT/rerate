@@ -3,9 +3,9 @@ name: Chrome extension
 on:
   push:
     branches: [main]
-    paths: ["extension/**", "ios/RerateSafari/**", "ios/Rerate.xcodeproj/**", "tests/**", "package.json", ".github/workflows/extension.yml"]
+    paths: ["extension/**", "userscript/**", "tools/**", "ios/RerateSafari/**", "ios/Rerate.xcodeproj/**", "tests/**", "package.json", ".github/workflows/extension.yml"]
   pull_request:
-    paths: ["extension/**", "ios/RerateSafari/**", "ios/Rerate.xcodeproj/**", "tests/**", "package.json", ".github/workflows/extension.yml"]
+    paths: ["extension/**", "userscript/**", "tools/**", "ios/RerateSafari/**", "ios/Rerate.xcodeproj/**", "tests/**", "package.json", ".github/workflows/extension.yml"]
   workflow_dispatch:
 
 jobs:

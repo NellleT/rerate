@@ -433,6 +433,15 @@ const STRINGS = {
   'titles.two': { ru: '{a} и {b}', en: '{a} and {b}' },
   'titles.more': { ru: '{a}, {b} и ещё {n}', en: '{a}, {b} and {n} more' },
 
+  // ── The website (site/web.js) ────────────────────────
+  'web.title': { ru: 'Это делается на imdb.com', en: 'This part happens on imdb.com' },
+  'web.sub': {
+    ru: 'Сайт не может ставить оценки на IMDb: открытого API для этого нет. Их ставит юзерскрипт прямо на imdb.com, от вашего аккаунта, — с той же карточкой, что здесь. Поставить его — пара минут.',
+    en: 'A website can’t add ratings to IMDb: there’s no public API for it. A userscript does it right on imdb.com, from your account, with the same card as here. Installing it takes a couple of minutes.',
+  },
+  'web.hint': { ru: 'Уже поставили? Откройте {link} и нажмите ⇄.', en: 'Already installed? Open {link} and tap ⇄.' },
+  'web.install': { ru: 'Как поставить', en: 'How to install' },
+
   // ── Outside the card ─────────────────────────────────
   'demo.badge': { ru: 'демо', en: 'demo' },
   'demo.title': {
@@ -1064,6 +1073,8 @@ function directionStep() {
 
 function fileStep() {
   const lb = !toLetterboxd();
+  if (lb && platform.ratesImdb === false) return imdbOnlyScreen();
+
   const input = h('input', {
     type: 'file',
     class: 'sr-only',
@@ -1106,6 +1117,19 @@ function fileStep() {
     zone,
     state.error ? h('p', { class: 'error', role: 'alert' }, state.error) : null,
     footer(textLink(t('back'), () => go(1)), button(t('next'), () => go(3), { disabled: !state.data || state.loading })),
+  );
+}
+
+/** On the website: rating on IMDb only works from imdb.com itself, so point there. */
+function imdbOnlyScreen() {
+  const imdb = h('a', { class: 'link', href: platform.links.imdb }, 'imdb.com');
+  return h(
+    'div',
+    {},
+    heading(t('web.title')),
+    h('p', { class: 'sub' }, t('web.sub')),
+    h('p', { class: 'hint' }, tNodes('web.hint', { link: imdb })),
+    footer(textLink(t('back'), () => go(1)), h('a', { class: 'btn', href: platform.links.install }, t('web.install'))),
   );
 }
 
@@ -1478,11 +1502,11 @@ async function celebrate(items, messageKey) {
 
 /**
  * Builds the card inside `container` and shows step 1.
- * @returns {{ card: HTMLElement }} so the host page can add its own controls
+ * @returns {{ card: HTMLElement, refresh: () => void }} the card, for the host page's own
+ *   controls, and refresh() to redraw after setLanguage()
  */
 function mountApp(container, appPlatform) {
   platform = appPlatform;
-  container.lang = language();
 
   const card = h(
     'section',
@@ -1500,9 +1524,8 @@ function mountApp(container, appPlatform) {
   container.append(h('main', { class: 'stage' }, h('div', { class: 'band', 'aria-hidden': 'true' }), card, toast));
   els = { card, toast, view: card.querySelector('#view'), dots: [...card.querySelectorAll('.steps i')] };
 
-  if (platform.demo) {
-    card.append(h('span', { class: 'badge', title: t('demo.title') }, t('demo.badge')));
-  }
+  const badge = platform.demo ? h('span', { class: 'badge' }) : null;
+  if (badge) card.append(badge);
 
   // Dropping a file anywhere on the first three steps just works.
   container.addEventListener('dragover', (e) => e.preventDefault());
@@ -1518,8 +1541,17 @@ function mountApp(container, appPlatform) {
     if (state.run?.controller && !state.run.controller.signal.aborted) e.preventDefault();
   });
 
-  render();
-  return { card };
+  /** Redraws everything in the current language (the website has a switch); state stays. */
+  function refresh() {
+    container.lang = language();
+    toast.querySelector('.toast-close').setAttribute('aria-label', t('close'));
+    badge?.replaceChildren(t('demo.badge'));
+    badge?.setAttribute('title', t('demo.title'));
+    render();
+  }
+
+  refresh();
+  return { card, refresh };
 }
 return { mountApp };
 })();

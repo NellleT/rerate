@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en" data-title-ru="Rerate — оценки между Letterboxd и IMDb" data-title-en="Rerate — ratings between Letterboxd and IMDb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rerate — ratings between Letterboxd and IMDb</title>
+  <meta name="description" content="Move your film ratings between Letterboxd and IMDb: ★★★½ = 7/10. No passwords, no servers — it all runs in your browser.">
+  <meta property="og:title" content="Rerate">
+  <meta property="og:description" content="Move your film ratings between Letterboxd and IMDb: ★★★½ = 7/10.">
+  <meta property="og:image" content="https://nelllet.github.io/rerate/icons/128.png">
+  <link rel="icon" href="icons/32.png">
+  <link rel="apple-touch-icon" href="icons/128.png">
+  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="site.css">
+  <script src="lang.js"></script>
+</head>
+<body class="site">
+  <header class="s-wrap s-header">
+    <a class="s-logo" href="./" aria-current="page">
+      <span class="s-logo-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14M15 4l4 4-4 4"/><path d="M19 16H5M9 12l-4 4 4 4"/></svg></span>
+      Rerate
+    </a>
+    <nav class="s-nav">
+      <a href="guide.html"><span class="only" lang="ru">Гайд</span><span class="only" lang="en">Guide</span></a>
+      <a href="https://github.com/NellleT/rerate">GitHub</a>
+      <div class="s-lang" role="group" aria-label="Язык / Language">
+        <button type="button" data-set-lang="ru" aria-pressed="false">RU</button>
+        <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="s-wrap">
+    <section class="s-hero">
+      <h1 class="only" lang="ru">Оценки фильмов — между Letterboxd и IMDb</h1>
+      <h1 class="only" lang="en">Your film ratings, between Letterboxd and IMDb</h1>
+      <p class="only" lang="ru">Rerate переносит оценки в обе стороны и сам пересчитывает шкалу. Без паролей и серверов — всё происходит в вашем браузере.</p>
+      <p class="only" lang="en">Rerate moves ratings both ways and converts the scale for you. No passwords, no servers — it all happens in your browser.</p>
+      <div class="s-scale" aria-label="★★★½ = 7/10"><span>★★★½</span><i>⇄</i><span>7 / 10</span></div>
+    </section>
+
+    <section class="s-ways">
+      <article class="s-box s-way">
+        <span class="s-tag"><span class="only" lang="ru">Ничего ставить не нужно</span><span class="only" lang="en">Nothing to install</span></span>
+        <h2>IMDb → Letterboxd</h2>
+        <p class="only" lang="ru">Загрузите экспорт оценок IMDb — получите файл для импорта на Letterboxd. Прямо на этом сайте.</p>
+        <p class="only" lang="en">Upload your IMDb ratings export and get a file for Letterboxd’s import. Right on this site.</p>
+        <a class="btn" href="app.html"><span class="only" lang="ru">Начать</span><span class="only" lang="en">Start</span></a>
+      </article>
+      <article class="s-box s-way">
+        <span class="s-tag"><span class="only" lang="ru">Юзерскрипт, пара минут</span><span class="only" lang="en">A userscript, two minutes</span></span>
+        <h2>Letterboxd → IMDb</h2>
+        <p class="only" lang="ru">Оценки ставятся прямо на imdb.com, от вашего аккаунта. Для этого один раз ставится маленький юзерскрипт.</p>
+        <p class="only" lang="en">Ratings are added right on imdb.com, from your own account. That takes a small userscript, installed once.</p>
+        <a class="btn" href="#install"><span class="only" lang="ru">Как поставить</span><span class="only" lang="en">How to install</span></a>
+      </article>
+    </section>
+
+    <section class="s-section" id="install">
+      <h2><span class="only" lang="ru">Юзерскрипт за пару минут</span><span class="only" lang="en">The userscript in two minutes</span></h2>
+      <p class="s-lead only" lang="ru">Он добавляет на imdb.com кнопку ⇄, а за ней — тот же перенос, что здесь. Пароли он не видит: оценки ставятся от аккаунта, в который вы уже вошли.</p>
+      <p class="s-lead only" lang="en">It adds a ⇄ button to imdb.com that opens the same card as here. It never sees a password: ratings go in from the account you’re already signed in to.</p>
+
+      <div class="s-columns">
+        <div class="s-box">
+          <h3>iPhone, iPad — Safari</h3>
+          <ol class="s-steps">
+            <li>
+              <span class="only" lang="ru">Поставьте бесплатное приложение Userscripts.</span>
+              <span class="only" lang="en">Get the free Userscripts app.</span><br>
+              <a class="btn ghost" href="https://apps.apple.com/app/userscripts/id1463298887">App Store</a>
+            </li>
+            <li>
+              <span class="only" lang="ru">Включите его в Safari: <span class="s-path">«аА» → Управление расширениями → Userscripts</span>.<br>Затем разрешите его на всех сайтах: <span class="s-path">Настройки → Приложения → Safari → Расширения → Userscripts → Другие веб-сайты → Разрешить</span>.</span>
+              <span class="only" lang="en">Turn it on in Safari: <span class="s-path">“aA” → Manage Extensions → Userscripts</span>.<br>Then allow it on all websites: <span class="s-path">Settings → Apps → Safari → Extensions → Userscripts → Other Websites → Allow</span>.</span>
+            </li>
+            <li>
+              <span class="only" lang="ru">Откройте скрипт, нажмите <span class="s-path">«аА» → Userscripts</span> и подтвердите установку.</span>
+              <span class="only" lang="en">Open the script, tap <span class="s-path">“aA” → Userscripts</span> and confirm the install.</span><br>
+              <a class="btn" href="rerate.user.js"><span class="only" lang="ru">Открыть скрипт</span><span class="only" lang="en">Open the script</span></a>
+            </li>
+            <li>
+              <span class="only" lang="ru">Откройте IMDb — справа внизу будет кнопка ⇄.</span>
+              <span class="only" lang="en">Open IMDb — there’s a ⇄ button in the bottom right corner.</span><br>
+              <a class="btn ghost" href="https://www.imdb.com/#rerate"><span class="only" lang="ru">Открыть IMDb</span><span class="only" lang="en">Open IMDb</span></a>
+            </li>
+          </ol>
+        </div>
+
+        <div class="s-box">
+          <h3><span class="only" lang="ru">Компьютер — любой браузер</span><span class="only" lang="en">Computer — any browser</span></h3>
+          <ol class="s-steps">
+            <li>
+              <span class="only" lang="ru">Поставьте менеджер юзерскриптов: <a href="https://www.tampermonkey.net/">Tampermonkey</a> или <a href="https://violentmonkey.github.io/">Violentmonkey</a>.</span>
+              <span class="only" lang="en">Install a userscript manager: <a href="https://www.tampermonkey.net/">Tampermonkey</a> or <a href="https://violentmonkey.github.io/">Violentmonkey</a>.</span>
+            </li>
+            <li>
+              <span class="only" lang="ru">Откройте скрипт — менеджер сам предложит его установить.</span>
+              <span class="only" lang="en">Open the script — the manager offers to install it.</span><br>
+              <a class="btn" href="rerate.user.js"><span class="only" lang="ru">Открыть скрипт</span><span class="only" lang="en">Open the script</span></a>
+            </li>
+            <li>
+              <span class="only" lang="ru">Откройте IMDb и нажмите ⇄ справа внизу.</span>
+              <span class="only" lang="en">Open IMDb and click ⇄ in the bottom right corner.</span><br>
+              <a class="btn ghost" href="https://www.imdb.com/#rerate"><span class="only" lang="ru">Открыть IMDb</span><span class="only" lang="en">Open IMDb</span></a>
+            </li>
+          </ol>
+          <p class="s-fine only" lang="ru">Есть и расширение для Chrome, и приложение для iPhone — <a href="https://github.com/NellleT/rerate#readme">на GitHub</a>.</p>
+          <p class="s-fine only" lang="en">There’s also a Chrome extension and an iPhone app — <a href="https://github.com/NellleT/rerate/blob/main/README.en.md">on GitHub</a>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="s-section">
+      <a class="s-box s-more" href="guide.html">
+        <span>
+          <strong class="only" lang="ru">Гайд: как перенести оценки</strong>
+          <strong class="only" lang="en">Guide: how to move your ratings</strong>
+          <p class="only" lang="ru">Где взять экспорт, что значит каждый шаг и частые вопросы.</p>
+          <p class="only" lang="en">Where to get the exports, what each step means, and common questions.</p>
+        </span>
+        <span class="s-more-arrow" aria-hidden="true">→</span>
+      </a>
+    </section>
+  </main>
+
+  <footer class="s-wrap s-footer">
+    <span class="only" lang="ru">Rerate — открытый код, <a href="https://github.com/NellleT/rerate">GitHub</a></span>
+    <span class="only" lang="en">Rerate is open source — <a href="https://github.com/NellleT/rerate">GitHub</a></span>
+    <span class="only" lang="ru">Не связан с IMDb и Letterboxd.</span>
+    <span class="only" lang="en">Not affiliated with IMDb or Letterboxd.</span>
+  </footer>
+</body>
+</html>

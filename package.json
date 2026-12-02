@@ -2,7 +2,7 @@
   "name": "rerate",
   "version": "1.0.0",
   "private": true,
-  "description": "Moves ratings between Letterboxd and IMDb (★★★½ = 7/10): Chrome extension, userscript, tests and demo server.",
+  "description": "Moves ratings between Letterboxd and IMDb (★★★½ = 7/10): Chrome extension, userscript, website, tests and demo server.",
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -10,6 +10,8 @@
   "scripts": {
     "test": "node --test \"tests/*.test.js\"",
     "demo": "node tools/serve.js",
+    "site": "node tools/build-site.js && node tools/serve.js _site",
+    "build:site": "node tools/build-site.js",
     "build:userscript": "node tools/build-userscript.js"
   }
 }

@@ -225,6 +225,15 @@ export const STRINGS = {
   'titles.two': { ru: '{a} и {b}', en: '{a} and {b}' },
   'titles.more': { ru: '{a}, {b} и ещё {n}', en: '{a}, {b} and {n} more' },
 
+  // ── The website (site/web.js) ────────────────────────
+  'web.title': { ru: 'Это делается на imdb.com', en: 'This part happens on imdb.com' },
+  'web.sub': {
+    ru: 'Сайт не может ставить оценки на IMDb: открытого API для этого нет. Их ставит юзерскрипт прямо на imdb.com, от вашего аккаунта, — с той же карточкой, что здесь. Поставить его — пара минут.',
+    en: 'A website can’t add ratings to IMDb: there’s no public API for it. A userscript does it right on imdb.com, from your account, with the same card as here. Installing it takes a couple of minutes.',
+  },
+  'web.hint': { ru: 'Уже поставили? Откройте {link} и нажмите ⇄.', en: 'Already installed? Open {link} and tap ⇄.' },
+  'web.install': { ru: 'Как поставить', en: 'How to install' },
+
   // ── Outside the card ─────────────────────────────────
   'demo.badge': { ru: 'демо', en: 'demo' },
   'demo.title': {

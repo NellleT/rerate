@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en" data-title-ru="Перенести оценки — Rerate" data-title-en="Move your ratings — Rerate">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Move your ratings — Rerate</title>
+  <meta name="description" content="Turn your IMDb ratings export into a file for Letterboxd’s import, right in the browser.">
+  <link rel="icon" href="icons/32.png">
+  <link rel="apple-touch-icon" href="icons/128.png">
+  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="site.css">
+  <script src="lang.js"></script>
+  <script type="module" src="web.js"></script>
+</head>
+<body class="site s-app">
+  <header class="s-wrap s-header">
+    <a class="s-logo" href="./">
+      <span class="s-logo-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14M15 4l4 4-4 4"/><path d="M19 16H5M9 12l-4 4 4 4"/></svg></span>
+      Rerate
+    </a>
+    <nav class="s-nav">
+      <a href="guide.html"><span class="only" lang="ru">Гайд</span><span class="only" lang="en">Guide</span></a>
+      <a href="https://github.com/NellleT/rerate">GitHub</a>
+      <div class="s-lang" role="group" aria-label="Язык / Language">
+        <button type="button" data-set-lang="ru" aria-pressed="false">RU</button>
+        <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- web.js draws the card here and moves the note under it -->
+  <div class="page"></div>
+  <p class="s-private" id="s-private">
+    <span class="only" lang="ru">Файлы не покидают ваш браузер.</span>
+    <span class="only" lang="en">Your files never leave your browser.</span>
+  </p>
+</body>
+</html>

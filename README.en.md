@@ -8,6 +8,8 @@ There’s also an iPhone app, a Safari extension and a Chrome extension.
 
 `★★★½ → 7` &nbsp;·&nbsp; `7 → ★★★½`
 
+**[nelllet.github.io/rerate](https://nelllet.github.io/rerate/)** — the website: IMDb → Letterboxd right in the browser, the userscript, and a [guide](https://nelllet.github.io/rerate/guide.html)
+
 **English** · [Русский](README.md)
 
 ![Swift](https://img.shields.io/badge/swift-C8461F?style=for-the-badge&logo=swift&logoColor=white)
@@ -28,9 +30,11 @@ IMDb has no import and no public API for writing ratings, so in that direction r
 
 The interface is in English or Russian: whichever of the two comes first in your phone’s or browser’s languages, English if neither does. On iPhone you can also pick it per app: **Settings → Rerate → Language**.
 
-## The easiest way: a userscript for Safari
+## The easiest way: the website and a userscript for Safari
 
-No computer, no Xcode, no Apple ID: just a free app from the App Store. To share it with a friend, send them this section.
+**IMDb → Letterboxd** needs nothing installed: open [nelllet.github.io/rerate](https://nelllet.github.io/rerate/), upload your IMDb export and get a file for Letterboxd’s import. Step by step in the [guide](https://nelllet.github.io/rerate/guide.html).
+
+**Letterboxd → IMDb** works through a userscript on imdb.com. No computer, no Xcode, no Apple ID: just a free app from the App Store. To share it with a friend, send them the website — it has the same steps, with buttons.
 
 1. Install the free **[Userscripts](https://github.com/quoid/userscripts)** app from the App Store and open it once. If it asks for a folder for scripts, any folder will do.
 2. Go to **Settings → Apps → Safari → Extensions → Userscripts** (on iOS 17: **Settings → Safari → Extensions**), turn it on, and set **Other Websites** to **Allow**.
@@ -117,4 +121,6 @@ Every string of the web interface lives in `extension/src/strings.js`, Russian a
 
 ## Tests
 
-In Xcode, **⌘U**. For the extension and the userscript, `npm test` at the repository root (Node 22+). GitHub Actions runs both on every push.
+In Xcode, **⌘U**. For the extension, the userscript and the website, `npm test` at the repository root (Node 22+). GitHub Actions runs both on every push.
+
+The website lives in `site/` and takes the card and the userscript from `extension/` and `userscript/` when it’s built. `npm run site` builds it into `_site/` and serves it at http://localhost:5179. After a push to `main`, GitHub Actions builds the site and publishes it to the `gh-pages` branch, which GitHub Pages serves.

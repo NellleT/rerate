@@ -86,6 +86,15 @@ test('letterboxd import CSV: documented columns, stars, backslash-escaped quotes
   );
 });
 
+test('letterboxd import CSV: TV shows by IMDb ID only, so Letterboxd cannot swap in a lookalike film', () => {
+  const [part] = buildLetterboxdImport([
+    { imdbId: 'tt0903747', title: 'Breaking Bad', year: 2008, stars: 5, kind: 'series' },
+    { imdbId: 'tt14164730', title: 'Dexter: New Blood', year: 2021, stars: 4, kind: 'series' },
+    { imdbId: 'tt0816692', title: 'Interstellar', year: 2014, stars: 5, kind: 'film' },
+  ]);
+  assert.equal(part.text, 'imdbID,Title,Year,Rating\ntt0903747,,,5\ntt14164730,,,4\ntt0816692,Interstellar,2014,5\n');
+});
+
 test('letterboxd import CSV: split under the size limit, header in every part', () => {
   const items = Array.from({ length: 100 }, (_, i) => ({ imdbId: `tt${1000000 + i}`, title: `Film ${i}`, year: 2000, stars: 3 }));
   const parts = buildLetterboxdImport(items, { maxBytes: 400 });

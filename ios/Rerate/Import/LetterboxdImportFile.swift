@@ -9,8 +9,10 @@ struct LetterboxdImportFile: Identifiable, Hashable {
     let count: Int
 
     /// Letterboxd rejects files over 1 MB, so big libraries are split into parts,
-    /// each with its own header row. `imdbID` gives Letterboxd an exact match;
-    /// Title and Year are only there so its import preview is readable.
+    /// each with its own header row. Letterboxd matches on `imdbID`; when it doesn't
+    /// know an ID it falls back to Title + Year, which is fine for films but turns
+    /// TV shows into lookalike films (a real import got Breaking Bad → El Camino).
+    /// So TV shows go by ID alone and the ones Letterboxd lacks show as not found.
     static func build(from titles: [RatedTitle], maxBytes: Int = 950_000) -> [LetterboxdImportFile] {
         let header = "imdbID,Title,Year,Rating\n"
         var parts: [(text: String, count: Int)] = []
@@ -20,7 +22,13 @@ struct LetterboxdImportFile: Identifiable, Hashable {
 
         for title in titles {
             guard let imdbID = title.imdbID else { continue }
-            let cells = [imdbID, title.title, title.year.map { String($0) } ?? "", title.rating.starsForCSV]
+            let byIDOnly = title.kind == .series
+            let cells = [
+                imdbID,
+                byIDOnly ? "" : title.title,
+                byIDOnly ? "" : title.year.map { String($0) } ?? "",
+                title.rating.starsForCSV,
+            ]
             let line = cells.map(field).joined(separator: ",") + "\n"
             let size = line.utf8.count
 

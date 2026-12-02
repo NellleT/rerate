@@ -148,6 +148,14 @@ struct LetterboxdImportFileTests {
         """)
     }
 
+    /// A real import matched Breaking Bad to El Camino by title: TV shows carry the ID alone.
+    @Test func tvShowsGoByIMDbIDOnly() {
+        var show = title("tt0903747", "Breaking Bad", 2008, 10)
+        show.kind = .series
+        let files = LetterboxdImportFile.build(from: [show, title("tt0816692", "Interstellar", 2014, 10)])
+        #expect(files[0].text == "imdbID,Title,Year,Rating\ntt0903747,,,5\ntt0816692,Interstellar,2014,5\n")
+    }
+
     @Test func splitsUnderTheSizeLimit() {
         let titles = (0..<100).map { title("tt\(1_000_000 + $0)", "Film \($0)", 2000, 6) }
         let files = LetterboxdImportFile.build(from: titles, maxBytes: 400)

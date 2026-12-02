@@ -110,7 +110,11 @@ function field(value) {
 
 /**
  * Builds one or more CSV files (Letterboxd rejects files over 1 MB).
- * imdbID gives an exact match; Title/Year are only there for the import preview.
+ * Letterboxd matches on imdbID. When it doesn't know an ID it falls back to
+ * Title + Year, which is fine for films but turns TV shows into lookalike films
+ * (seen in a real import: Breaking Bad → El Camino, True Detective → True Crime,
+ * 1995). So TV shows go by ID alone: Letterboxd finds the ones it has and lists
+ * the rest as not found.
  * @returns {{ text: string, count: number }[]}
  */
 function buildLetterboxdImport(items, { maxBytes = LETTERBOXD_MAX_BYTES * 0.95 } = {}) {
@@ -124,7 +128,9 @@ function buildLetterboxdImport(items, { maxBytes = LETTERBOXD_MAX_BYTES * 0.95 }
   let count = 0;
 
   for (const item of items) {
-    const line = `${[item.imdbId, item.title, item.year, item.stars].map(field).join(',')}\n`;
+    const byIdOnly = item.kind === 'series';
+    const cells = [item.imdbId, byIdOnly ? '' : item.title, byIdOnly ? '' : item.year, item.stars];
+    const line = `${cells.map(field).join(',')}\n`;
     const size = encoder.encode(line).length;
     if (count > 0 && bytes + size > maxBytes) {
       parts.push({ text: header + body, count });

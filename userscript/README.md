@@ -1,6 +1,6 @@
 # Rerate как юзерскрипт
 
-Тот же интерфейс и та же логика, что в [расширении](../extension/README.md), но одним файлом, который ставится в менеджер юзерскриптов: [Userscripts](https://github.com/quoid/userscripts) в Safari на iPhone, Tampermonkey или Violentmonkey на компьютере. Как поставить — в [README](../README.md#проще-всего-юзерскрипт-для-safari).
+Тот же интерфейс и та же логика, что в [расширении](../extension/README.md), но одним файлом, который ставится в менеджер юзерскриптов: [Userscripts](https://github.com/quoid/userscripts) в Safari на iPhone, Tampermonkey или Violentmonkey на компьютере. Как поставить — в [README](../README.ru.md#проще-всего-сайт-и-юзерскрипт-для-safari).
 
 ## Отличия от расширения
 

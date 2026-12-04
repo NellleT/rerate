@@ -2,15 +2,15 @@
 
 # Rerate
 
-Переносит оценки фильмов и сериалов между Letterboxd и IMDb.<br>
-Проще всего — юзерскрипт для Safari на iPhone: ставится за пару минут, без компьютера, им легко поделиться.<br>
-Ещё есть приложение для iPhone, расширение для Safari и расширение для Chrome.
+Moves film and TV ratings between Letterboxd and IMDb.<br>
+The easiest way is a userscript for Safari on iPhone: a couple of minutes to set up, no computer needed, and easy to share.<br>
+There’s also an iPhone app, a Safari extension and a Chrome extension.
 
 `★★★½ → 7` &nbsp;·&nbsp; `7 → ★★★½`
 
-**[nelllet.github.io/rerate](https://nelllet.github.io/rerate/)** — сайт: перенос IMDb → Letterboxd прямо в браузере, установка юзерскрипта и [гайд](https://nelllet.github.io/rerate/guide.html)
+**[nelllet.github.io/rerate](https://nelllet.github.io/rerate/)** — the website: IMDb → Letterboxd right in the browser, the userscript, and a [guide](https://nelllet.github.io/rerate/guide.html)
 
-[English](README.en.md) · **Русский**
+**English** · [Русский](README.ru.md)
 
 ![Swift](https://img.shields.io/badge/swift-C8461F?style=for-the-badge&logo=swift&logoColor=white)
 ![SwiftUI](https://img.shields.io/badge/swiftui-9A4A22?style=for-the-badge&logo=swift&logoColor=white)
@@ -24,103 +24,103 @@
 
 ---
 
-Оценка на Letterboxd умножается на два, и получается оценка на IMDb. Обратно — делится. Половинки звёзд ложатся ровно на нечётные баллы, так что ничего не округляется и не теряется.
+A Letterboxd rating times two is the IMDb rating; back the other way, it’s halved. Half stars land exactly on the odd numbers, so nothing gets rounded or lost.
 
-У IMDb нет ни импорта, ни открытого API для записи, поэтому в ту сторону оценки ставятся «руками»: тем же запросом, что отправляет кнопка Rate на сайте, от вашего аккаунта. В Letterboxd всё проще: у них есть штатный импорт CSV, Rerate просто готовит правильный файл.
+IMDb has no import and no public API for writing ratings, so in that direction ratings are set “by hand”: with the same request the Rate button on the site sends, from your own account. Letterboxd is simpler: it has its own CSV import, and Rerate just prepares the right file.
 
-Интерфейс на русском или английском: какой из двух языков стоит первым в настройках телефона или браузера, тот и будет. Если ни одного из них в настройках нет, интерфейс будет на английском. На iPhone язык можно выбрать и отдельно для приложения: **Настройки → Rerate → Язык**.
+The interface is in English or Russian: whichever of the two comes first in your phone’s or browser’s languages, English if neither does. On iPhone you can also pick it per app: **Settings → Rerate → Language**.
 
-## Проще всего: сайт и юзерскрипт для Safari
+## The easiest way: the website and a userscript for Safari
 
-**IMDb → Letterboxd** ничего ставить не нужно: откройте [nelllet.github.io/rerate](https://nelllet.github.io/rerate/), загрузите экспорт IMDb и получите файл для импорта на Letterboxd. Пошагово — в [гайде](https://nelllet.github.io/rerate/guide.html).
+**IMDb → Letterboxd** needs nothing installed: open [nelllet.github.io/rerate](https://nelllet.github.io/rerate/), upload your IMDb export and get a file for Letterboxd’s import. Step by step in the [guide](https://nelllet.github.io/rerate/guide.html).
 
-**Letterboxd → IMDb** работает через юзерскрипт на imdb.com. Ни компьютера, ни Xcode, ни Apple ID: только бесплатное приложение из App Store. Чтобы поделиться с другом, скиньте ему ссылку на сайт — там те же шаги с кнопками.
+**Letterboxd → IMDb** works through a userscript on imdb.com. No computer, no Xcode, no Apple ID: just a free app from the App Store. To share it with a friend, send them the website — it has the same steps, with buttons.
 
-1. Поставьте из App Store бесплатное приложение **[Userscripts](https://github.com/quoid/userscripts)** и откройте его один раз. Если попросит выбрать папку для скриптов, подойдёт любая.
-2. **Настройки → Приложения → Safari → Расширения → Userscripts** (на iOS 17: **Настройки → Safari → Расширения**): включите его и в «Других веб-сайтах» выберите **«Разрешить»**.
-3. Откройте в Safari [rerate.user.js](https://raw.githubusercontent.com/NellleT/rerate/main/userscript/rerate.user.js), нажмите на значок **«аА»** или **⧉** в адресной строке → **Userscripts** → **Install**.
-4. Откройте [imdb.com](https://www.imdb.com/): в правом нижнем углу появится кнопка **⇄**. Можно и сразу по ссылке [imdb.com/#rerate](https://www.imdb.com/#rerate).
+1. Install the free **[Userscripts](https://github.com/quoid/userscripts)** app from the App Store and open it once. If it asks for a folder for scripts, any folder will do.
+2. Go to **Settings → Apps → Safari → Extensions → Userscripts** (on iOS 17: **Settings → Safari → Extensions**), turn it on, and set **Other Websites** to **Allow**.
+3. Open [rerate.user.js](https://raw.githubusercontent.com/NellleT/rerate/main/userscript/rerate.user.js) in Safari, tap **“aA”** or **⧉** in the address bar → **Userscripts** → **Install**.
+4. Open [imdb.com](https://www.imdb.com/): a **⇄** button shows up in the bottom right corner. Or go straight to [imdb.com/#rerate](https://www.imdb.com/#rerate).
 
-Дальше всё как в приложении, только вход в IMDb — тот, что уже есть в Safari (работает и вход через Google). Пока идёт перенос, не уходите с вкладки. Файл для Letterboxd сохраняется через «Поделиться» → «Сохранить в Файлы». Чтобы обновить скрипт, откройте ссылку из шага 3 ещё раз.
+From there it works like the app, except it uses the IMDb sign-in you already have in Safari (signing in with Google works too). Stay on the tab while ratings are moving. The file for Letterboxd is saved with Share → Save to Files. To update the script, open the link from step 3 again.
 
-На компьютере тот же файл ставится в Tampermonkey или Violentmonkey.
+On a computer, the same file installs in Tampermonkey or Violentmonkey.
 
-## Поставить на iPhone
+## Install the app on iPhone
 
-Хватит бесплатного Apple ID и Xcode 16 или новее.
+A free Apple ID and Xcode 16 or later are enough.
 
-1. Откройте `ios/Rerate.xcodeproj` в Xcode.
-2. **Xcode → Settings → Accounts → +** и войдите своим Apple ID.
-3. Слева выберите проект **Rerate**, таргет **Rerate**, вкладку **Signing & Capabilities**. В поле **Team** выберите «ваше имя (Personal Team)».
-   Если Xcode скажет, что Bundle Identifier занят, замените `io.github.nelllet.rerate` на любой свой, например `com.yourname.rerate`.
-4. Подключите iPhone кабелем. На телефоне включите **Настройки → Конфиденциальность и безопасность → Режим разработчика** (пункт появляется после первого подключения к Xcode) и перезагрузитесь.
-5. Выберите iPhone в списке устройств вверху окна Xcode и нажмите **⌘R**.
-6. При первом запуске iOS попросит доверять разработчику: **Настройки → Основные → VPN и управление устройством**, выберите свой Apple ID и нажмите «Доверять».
+1. Open `ios/Rerate.xcodeproj` in Xcode.
+2. **Xcode → Settings → Accounts → +** and sign in with your Apple ID.
+3. On the left, select the **Rerate** project, the **Rerate** target and the **Signing & Capabilities** tab. Under **Team**, choose “your name (Personal Team)”.
+   If Xcode says the Bundle Identifier is taken, replace `io.github.nelllet.rerate` with one of your own, for example `com.yourname.rerate`.
+4. Connect your iPhone with a cable. On the phone, turn on **Settings → Privacy & Security → Developer Mode** (it appears after the first connection to Xcode) and restart.
+5. Pick your iPhone in the device list at the top of the Xcode window and press **⌘R**.
+6. On first launch iOS asks you to trust the developer: **Settings → General → VPN & Device Management**, choose your Apple ID and tap Trust.
 
-Если Xcode ругается на подпись таргета **RerateSafari**, выберите в нём ту же команду (Team). Его Bundle Identifier должен начинаться с идентификатора приложения: `io.github.nelllet.rerate.safari` или, например, `com.yourname.rerate.safari`.
+If Xcode complains about signing the **RerateSafari** target, choose the same Team for it. Its Bundle Identifier has to start with the app’s: `io.github.nelllet.rerate.safari`, or for example `com.yourname.rerate.safari`.
 
-С бесплатным аккаунтом подпись живёт 7 дней. Потом приложение перестанет открываться — подключите телефон и снова нажмите ⌘R. Данные и вход в IMDb при этом сохраняются.
+With a free account the signature lasts 7 days. After that the app won’t open: connect the phone and press ⌘R again. Your data and IMDb sign-in are kept.
 
-## Включить расширение для Safari
+## Turn on the Safari extension
 
-Расширение ставится вместе с приложением, отдельно ничего скачивать не нужно. Оно делает то же самое, только прямо в Safari и от аккаунта IMDb, в который вы уже вошли в Safari (поэтому там работает и вход через Google).
+The extension comes with the app, there’s nothing else to download. It does the same thing, right in Safari and with the IMDb account you’re already signed in to there (so signing in with Google works too).
 
-1. **Настройки → Приложения → Safari → Расширения** (на iOS 17: **Настройки → Safari → Расширения**) → **Rerate**: включите его.
-2. Там же в «Разрешениях» поставьте **«Разрешить»** для «Других веб-сайтов». Можно и позже: расширение само попросит доступ к imdb.com и letterboxd.com перед переносом.
-3. В Safari нажмите на значок **«аА»** или **⧉** в адресной строке → **Rerate**. Перенос откроется в новой вкладке.
+1. **Settings → Apps → Safari → Extensions** (on iOS 17: **Settings → Safari → Extensions**) → **Rerate**: turn it on.
+2. In the same place, under Permissions, set **Other Websites** to **Allow**. You can also do it later: the extension asks for access to imdb.com and letterboxd.com before moving ratings.
+3. In Safari, tap **“aA”** or **⧉** in the address bar → **Rerate**. It opens in a new tab.
 
-Пока идёт перенос, не уходите с вкладки Rerate: в фоне откроется вкладка IMDb, через неё ставятся оценки. Готовый файл для Letterboxd сохраняется через меню «Поделиться» → «Сохранить в Файлы».
+Stay on the Rerate tab while ratings are moving: an IMDb tab opens in the background to set them. The file for Letterboxd is saved with Share → Save to Files.
 
-## Перенести оценки
+## Move your ratings
 
 **Letterboxd → IMDb**
 
-1. В Safari откройте letterboxd.com → **Settings → Data → Export your data**. ZIP-архив сохранится в Файлы.
-2. В Rerate выберите «Из Letterboxd в IMDb», укажите этот ZIP, проверьте список и нажмите «Перенести».
-3. В первый раз приложение попросит войти в IMDb. Это обычная страница входа imdb.com внутри приложения, пароль уходит прямо на сайт. Вход через Google там не сработает (Google не пускает встроенные браузеры), используйте почту IMDb, Amazon или Apple.
+1. In Safari, open letterboxd.com → **Settings → Data → Export your data**. The ZIP is saved to Files.
+2. In Rerate, choose “From Letterboxd to IMDb”, pick that ZIP, check the list and tap “Move ratings”.
+3. The first time, the app asks you to sign in to IMDb. It’s the regular imdb.com sign-in page inside the app, and your password goes straight to the site. Signing in with Google won’t work there (Google blocks browsers built into apps): use your IMDb email, Amazon or Apple.
 
-Галочка «Не перезаписывать оценки IMDb» включена по умолчанию: если фильм на IMDb уже оценён по-другому, его не тронут. Остановить перенос можно в любой момент, а повторный запуск пропустит всё, что уже совпадает.
+“Don’t overwrite IMDb ratings” is on by default: if a film on IMDb already has a different rating, it’s left alone. You can stop at any time, and running it again skips everything that already matches.
 
 **IMDb → Letterboxd**
 
-1. На imdb.com откройте **Your ratings → Export**. Когда файл появится в разделе **Exports**, скачайте CSV.
-2. В Rerate выберите «Из IMDb в Letterboxd», укажите CSV и нажмите «Сохранить файл».
-3. Загрузите его на [letterboxd.com/import](https://letterboxd.com/import/). Letterboxd сопоставит фильмы точно по ID IMDb и покажет предпросмотр до сохранения.
+1. On imdb.com, open **Your ratings → Export**. When the file shows up under **Exports**, download the CSV.
+2. In Rerate, choose “From IMDb to Letterboxd”, pick the CSV and tap “Save file”.
+3. Upload it at [letterboxd.com/import](https://letterboxd.com/import/). Letterboxd matches films exactly by IMDb ID and shows a preview before saving.
 
-## Как это устроено
+## How it works
 
-Подробный разбор с картой файлов и схемой — в [docs/how-it-works.md](docs/how-it-works.md). Если коротко:
+A detailed walkthrough with a file map and a diagram is in [docs/how-it-works.md](docs/how-it-works.md) (in Russian). In short:
 
 ```
 ios/Rerate/
-├── App/         точка входа и AppModel — всё состояние приложения; язык и склонения
-├── Model/       RatedTitle и Rating (★ × 2 ⇄ /10)
-├── Import/      чтение экспортов: CSV, ZIP, файл для импорта в Letterboxd
-├── Services/    сеть: Letterboxd, поиск IMDb, сессия IMDb, движок переноса
-└── UI/          экраны SwiftUI, по одному файлу на шаг
+├── App/         entry point and AppModel — all of the app's state; language and plurals
+├── Model/       RatedTitle and Rating (★ × 2 ⇄ /10)
+├── Import/      reading exports: CSV, ZIP, the file for Letterboxd's import
+├── Services/    network: Letterboxd, IMDb search, the IMDb session, the transfer engine
+└── UI/          SwiftUI screens, one file per step
 ```
 
-Сторонних библиотек нет: ZIP распаковывает системный фреймворк Compression, сеть — URLSession и WebKit.
+No third-party libraries: ZIP is unpacked by the system Compression framework, networking is URLSession and WebKit.
 
-## Что стоит знать
+## Good to know
 
-- Запрос, которым ставятся оценки, — внутренний API сайта IMDb. Его формат сверен с кодом imdb.com в ноябре 2026. Если IMDb его поменяет, перестанет работать только шаг «Ставим оценки», и чинить его в одном месте: `Services/IMDbSession.swift`.
-- На Letterboxd есть фильмы и мини-сериалы, но далеко не все длинные сериалы. Эпизоды и игры с IMDb не переносятся вообще.
-- Пока идёт перенос, приложение должно быть на экране: свёрнутые приложения iOS ставит на паузу.
-- Импорт на Letterboxd нельзя отменить, поэтому предпросмотр там лучше пролистать.
+- The request that sets ratings is IMDb’s internal website API. Its format was checked against imdb.com’s code in November 2026. If IMDb changes it, only the “Adding ratings” step stops working, and there’s one place to fix: `Services/IMDbSession.swift`.
+- Letterboxd has films and miniseries, but far from every long-running TV show. TV shows go to Letterboxd by IMDb ID only, so it skips the ones it doesn’t have instead of matching a film with a similar title. Episodes and games from IMDb aren’t moved at all.
+- Keep the app on screen while ratings are moving: iOS pauses apps in the background.
+- An import on Letterboxd can’t be undone, so it’s worth scrolling through the preview there.
 
-## Расширение для Chrome
+## Chrome extension
 
-То же самое для компьютера лежит в [`extension/`](extension/README.md): ставится через «Загрузить распакованное», работает с аккаунтами, в которые вы уже вошли в браузере.
+The same thing for a computer lives in [`extension/`](extension/README.md): load it with “Load unpacked”, and it works with the accounts you’re already signed in to in the browser.
 
-Расширение для Safari — это тот же код. Таргет `RerateSafari` в Xcode-проекте копирует файлы из `extension/` как есть, своё у него только `ios/RerateSafari/`: манифест (с всплывающим окном вместо клика по иконке: на iPhone иконки в панели нет) и пустой обработчик, без которого Safari не загрузит расширение.
+The Safari extension is the same code. The `RerateSafari` target in the Xcode project copies the files from `extension/` as they are; only `ios/RerateSafari/` is its own: the manifest (with a popup instead of a toolbar click, since iPhone has no toolbar icon) and an empty handler Safari needs to load the extension.
 
-Юзерскрипт — тоже тот же код, собранный в один файл: [`userscript/`](userscript/README.md). Он работает прямо на imdb.com, поэтому ему не нужна фоновая вкладка IMDb, а Letterboxd он читает через `GM.xmlHttpRequest` менеджера юзерскриптов.
+The userscript is the same code too, bundled into one file: [`userscript/`](userscript/README.md). It runs right on imdb.com, so it doesn’t need a background IMDb tab, and it reads Letterboxd through the userscript manager’s `GM.xmlHttpRequest`.
 
-Все тексты веб-интерфейса лежат в `extension/src/strings.js`, русский и английский рядом. В приложении каждый текст записан как `tr("по-русски", "in English")` прямо там, где он показывается.
+Every string of the web interface lives in `extension/src/strings.js`, Russian and English side by side; in the app each text is `tr("по-русски", "in English")` right where it’s shown.
 
-## Тесты
+## Tests
 
-В Xcode — **⌘U**. Для расширения, юзерскрипта и сайта — `npm test` в корне репозитория (нужен Node 22+). На каждый пуш оба набора гоняет GitHub Actions.
+In Xcode, **⌘U**. For the extension, the userscript and the website, `npm test` at the repository root (Node 22+). GitHub Actions runs both on every push.
 
-Сайт лежит в `site/`, а карточку и юзерскрипт берёт из `extension/` и `userscript/` при сборке. `npm run site` собирает его в `_site/` и открывает на http://localhost:5179. После пуша в `main` GitHub Actions собирает сайт и выкладывает его в ветку `gh-pages`, откуда его раздаёт GitHub Pages.
+The website lives in `site/` and takes the card and the userscript from `extension/` and `userscript/` when it’s built. `npm run site` builds it into `_site/` and serves it at http://localhost:5179. After a push to `main`, GitHub Actions builds the site and publishes it to the `gh-pages` branch, which GitHub Pages serves.

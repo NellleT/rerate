@@ -1,54 +1,56 @@
-# Rerate для Chrome
+# Rerate for Chrome
 
-То же, что приложение для iPhone, только в браузере на компьютере. Работает в Chrome 116+ и во всём, что на нём основано: Edge, Brave, Arc. Этот же код работает в Safari на iPhone: расширение ставится вместе с iOS-приложением, см. [README](../README.ru.md#включить-расширение-для-safari).
+**English** · [Русский](README.ru.md)
 
-## Установка
+The same as the iPhone app, in a desktop browser. Works in Chrome 116+ and everything built on it: Edge, Brave, Arc. The same code runs in Safari on iPhone: that extension comes with the iOS app, see the [README](../README.md#turn-on-the-safari-extension).
 
-1. Откройте `chrome://extensions` и включите **Режим разработчика**.
-2. **Загрузить распакованное** → выберите эту папку (`extension`).
-3. Нажмите на иконку ⇄ — откроется вкладка с переносом.
+## Install
 
-Интерфейс на русском или английском: какой язык браузера стоит первым из этих двух, тот и будет. Если ни одного из них в настройках нет, интерфейс будет на английском.
+1. Open `chrome://extensions` and turn on **Developer mode**.
+2. **Load unpacked** → choose this folder (`extension`).
+3. Click the ⇄ icon — a tab with the transfer opens.
 
-## Отличия от iPhone-версии
+The interface is in English or Russian: whichever of the two comes first in the browser’s languages. If neither is there, it’s English.
 
-- Логиниться отдельно не нужно: расширение пользуется входом на imdb.com, который уже есть в браузере.
-- Оценки ставятся через фоновую вкладку imdb.com, она закроется сама.
-- Экспорт можно просто перетащить в окно.
+## How it differs from the iPhone app
 
-## Файлы
+- No separate sign-in: the extension uses the imdb.com sign-in the browser already has.
+- Ratings are set through a background imdb.com tab, which closes by itself.
+- You can just drag an export onto the window.
+
+## Files
 
 ```
-manifest.json       разрешения и точка входа
-_locales/           название и описание для магазина и меню, по-русски и по-английски
-background.js       клик по иконке открывает app.html во вкладке
-app.html, app.css   интерфейс
+manifest.json       permissions and the entry point
+_locales/           name and description for the store and menus, in English and Russian
+background.js       clicking the icon opens app.html in a tab
+app.html, app.css   the interface
 src/
-  main.js           точка входа app.html: расширение или демо
-  app.js            шаги и состояние интерфейса; mountApp() рисует карточку где угодно
-  strings.js        все тексты интерфейса, по-русски и по-английски рядом
-  i18n.js           выбор языка по браузеру, t() и склонения
-  readers.js        экспорт Letterboxd (ZIP/CSV) и IMDb (CSV) → общий список
+  main.js           app.html's entry point: the extension or the demo
+  app.js            the steps and their state; mountApp() draws the card anywhere
+  strings.js        every interface string, English and Russian side by side
+  i18n.js           picks the language from the browser, t() and plurals
+  readers.js        Letterboxd (ZIP/CSV) and IMDb (CSV) exports → one list
   rating.js         ★ × 2 ⇄ /10
-  letterboxd.js     ссылка Letterboxd → ID IMDb, файл для импорта в Letterboxd
-  imdb.js           запросы к IMDb из вкладки imdb.com, поиск, постеры
-  transfer.js       Letterboxd → IMDb: найти → сверить → поставить
-  platform.js       сеть и chrome.* в одном месте
-  demo.js           имитация IMDb и Letterboxd для npm run demo
-  lib/              csv, zip, пул промисов с повторами, dom, фраза для тоста
+  letterboxd.js     Letterboxd link → IMDb ID, the file for Letterboxd's import
+  imdb.js           IMDb requests from an imdb.com tab, search, posters
+  transfer.js       Letterboxd → IMDb: find → compare → rate
+  platform.js       network and chrome.* in one place
+  demo.js           simulated IMDb and Letterboxd for npm run demo
+  lib/              csv, zip, a promise pool with retries, dom, the toast phrase
 
-../ios/RerateSafari/  манифест и всплывающее окно для Safari, остальное берётся отсюда
-../userscript/        юзерскрипт: тот же код одним файлом для imdb.com
+../ios/RerateSafari/  the manifest and popup for Safari; everything else comes from here
+../userscript/        the userscript: the same code in one file, for imdb.com
 ```
 
-## Разработка
+## Development
 
-Из корня репозитория:
+From the repository root:
 
 ```
-npm test        # юнит-тесты, Node 22+
-npm run demo    # интерфейс в обычной вкладке: http://localhost:5178
-npm run site    # сайт с этой же карточкой: http://localhost:5179
+npm test        # unit tests, Node 22+
+npm run demo    # the interface in a normal tab: http://localhost:5178
+npm run site    # the website with this same card: http://localhost:5179
 ```
 
-В демо-режиме IMDb и Letterboxd имитируются (в углу карточки будет метка «демо»), так что весь интерфейс можно прощёлкать без аккаунтов.
+In demo mode IMDb and Letterboxd are simulated (the card shows a “demo” badge in its corner), so you can click through the whole interface without any accounts.

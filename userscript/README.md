@@ -1,32 +1,34 @@
-# Rerate как юзерскрипт
+# Rerate as a userscript
 
-Тот же интерфейс и та же логика, что в [расширении](../extension/README.md), но одним файлом, который ставится в менеджер юзерскриптов: [Userscripts](https://github.com/quoid/userscripts) в Safari на iPhone, Tampermonkey или Violentmonkey на компьютере. Как поставить — в [README](../README.ru.md#проще-всего-сайт-и-юзерскрипт-для-safari).
+**English** · [Русский](README.ru.md)
 
-## Отличия от расширения
+The same interface and logic as the [extension](../extension/README.md), in a single file for a userscript manager: [Userscripts](https://github.com/quoid/userscripts) in Safari on iPhone, Tampermonkey or Violentmonkey on a computer. How to install it is in the [README](../README.md#the-easiest-way-the-website-and-a-userscript-for-safari).
 
-- Скрипт работает прямо на imdb.com, поэтому оценки ставятся запросом с этой же страницы, без фоновой вкладки.
-- Letterboxd и поиск IMDb — другие сайты, туда скрипт ходит через `GM.xmlHttpRequest` менеджера (на него не действует CORS).
-- Интерфейс открывается кнопкой ⇄ в углу страницы или по адресу `imdb.com/#rerate` и рисуется поверх сайта в shadow DOM: стили IMDb не ломают карточку, а стили карточки не трогают IMDb.
-- Кеш «ссылка Letterboxd → ID IMDb» хранится через `GM.setValue`.
+## How it differs from the extension
 
-## Файлы
+- The script runs right on imdb.com, so ratings are set with a request from that same page, with no background tab.
+- Letterboxd and IMDb search are other sites, so the script reaches them through the manager’s `GM.xmlHttpRequest` (CORS doesn’t apply to it).
+- The interface opens from the ⇄ button in the page’s corner or at `imdb.com/#rerate`, and is drawn over the site in a shadow DOM: IMDb’s styles don’t break the card, and the card’s styles don’t touch IMDb.
+- The “Letterboxd link → IMDb ID” cache is kept with `GM.setValue`.
+
+## Files
 
 ```
 src/
-  main.js          кнопка ⇄, карточка поверх страницы, открытие по #rerate
-  platform.js      сеть через GM.xmlHttpRequest, хранилище, тексты подсказок
-  userscript.css   только то, чего нет в extension/app.css
-rerate.user.js     собранный файл — его и ставят. Руками не править
+  main.js          the ⇄ button, the card over the page, opening from #rerate
+  platform.js      network through GM.xmlHttpRequest, storage, hint texts
+  userscript.css   only what extension/app.css doesn't have
+rerate.user.js     the built file — the one people install. Don't edit it by hand
 ```
 
-Остальное (`app.js`, `app.css`, чтение экспортов, перенос) берётся из `extension/` без изменений.
+Everything else (`app.js`, `app.css`, reading exports, the transfer) comes from `extension/` unchanged.
 
-## Сборка
+## Build
 
 ```
 npm run build:userscript
 ```
 
-`tools/build-userscript.js` склеивает `src/main.js` и всё, что он импортирует, в один `rerate.user.js`, CSS — строкой внутри. Сторонних зависимостей нет. `npm test` падает, если `rerate.user.js` не пересобран после правок в `src/` или `extension/`, так что забыть не получится.
+`tools/build-userscript.js` joins `src/main.js` and everything it imports into one `rerate.user.js`, with the CSS inlined as a string. No third-party dependencies. `npm test` fails if `rerate.user.js` wasn’t rebuilt after a change in `src/` or `extension/`, so it can’t be forgotten.
 
-Версия скрипта берётся из `extension/manifest.json`: менеджеры обновляют скрипт, только когда она растёт.
+The script’s version comes from `extension/manifest.json`: managers only update a script when its version goes up.

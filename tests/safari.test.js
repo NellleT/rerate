@@ -15,8 +15,8 @@ const chrome = json(join(chromeDir, 'manifest.json'));
 const safari = json(join(safariDir, 'manifest.json'));
 const project = readFileSync(join(root, 'ios', 'Rerate.xcodeproj', 'project.pbxproj'), 'utf8');
 
-// Files only the Chrome side needs.
-const CHROME_ONLY = new Set(['manifest.json', 'README.md']);
+// Files only the Chrome side needs: its own manifest and the READMEs (any language).
+const isChromeOnly = (name) => name === 'manifest.json' || /^README(\.\w+)?\.md$/.test(name);
 
 test('safari: same version and permissions as the Chrome extension', () => {
   assert.equal(safari.version, chrome.version);
@@ -38,7 +38,7 @@ test('safari: every file the manifest points to is in the bundle', () => {
 
 test('safari: Xcode copies every shared file into the extension', () => {
   for (const entry of readdirSync(chromeDir)) {
-    if (CHROME_ONLY.has(entry)) continue;
+    if (isChromeOnly(entry)) continue;
     assert.match(project, new RegExp(`/\\* ${entry.replace('.', '\\.')} in Resources \\*/`), `${entry} is not in the RerateSafari Resources phase`);
   }
   for (const entry of readdirSync(safariDir)) {

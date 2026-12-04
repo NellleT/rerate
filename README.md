@@ -89,7 +89,7 @@ Stay on the Rerate tab while ratings are moving: an IMDb tab opens in the backgr
 
 ## How it works
 
-A detailed walkthrough with a file map and a diagram is in [docs/how-it-works.md](docs/how-it-works.md) (in Russian). In short:
+A detailed walkthrough with a file map and a diagram is in [docs/how-it-works.md](docs/how-it-works.md). In short:
 
 ```
 ios/Rerate/

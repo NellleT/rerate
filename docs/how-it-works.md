@@ -1,137 +1,140 @@
-# Как устроено приложение
+# How the app works
 
-Разбор для тех, кто пишет на JS или Python и открывает Swift впервые. Где получается, рядом стоит аналог из веба.
+**English** · [Русский](how-it-works.ru.md)
 
-## Общая картина
+A walkthrough for people who write JS or Python and are opening Swift for the first time. Where it helps, the web equivalent sits alongside.
+
+## The big picture
 
 ```mermaid
 flowchart LR
-    files[("ZIP / CSV<br>из Файлов")] --> reader[ExportReader]
+    files[("ZIP / CSV<br>from Files")] --> reader[ExportReader]
     reader --> model[AppModel]
-    model <--> ui[Экраны SwiftUI]
+    model <--> ui[SwiftUI screens]
 
     model -- "Letterboxd → IMDb" --> engine[TransferEngine]
     engine --> resolver[LetterboxdResolver]
     resolver -- URLSession --> lb[("letterboxd.com")]
-    resolver -. "не вышло" .-> search[IMDbSearch]
+    resolver -. "no luck" .-> search[IMDbSearch]
     engine --> session[IMDbSession]
     session -- "WKWebView + fetch" --> imdb[("imdb.com<br>GraphQL")]
 
     model -- "IMDb → Letterboxd" --> csv[LetterboxdImportFile]
-    csv --> share[("Файлы →<br>letterboxd.com/import")]
+    csv --> share[("Files →<br>letterboxd.com/import")]
 ```
 
-Слоя три, и зависимости идут только сверху вниз:
+There are three layers, and dependencies only go downwards:
 
-1. **UI** (`UI/`) — экраны. Только показывают состояние и вызывают методы модели.
-2. **AppModel** (`App/AppModel.swift`) — всё состояние и все действия. Про экраны ничего не знает.
-3. **Логика и сеть** (`Model/`, `Import/`, `Services/`) — обычные функции и типы, без SwiftUI. Их и проверяют тесты.
+1. **UI** (`UI/`) — the screens. They only show state and call the model’s methods.
+2. **AppModel** (`App/AppModel.swift`) — all the state and all the actions. Knows nothing about the screens.
+3. **Logic and network** (`Model/`, `Import/`, `Services/`) — plain functions and types, no SwiftUI. These are what the tests check.
 
-## Карта файлов
+## File map
 
 ### App
 
-| Файл | За что отвечает |
+| File | What it does |
 |---|---|
-| `RerateApp.swift` | Точка входа (`@main`). Создаёт `AppModel` и передаёт её всем экранам через `.environment` — как провайдер стора в React. |
-| `AppModel.swift` | Состояние: текущий шаг, направление, загруженный файл, прогресс, тост. Методы: `load(url)`, `startTransfer()`, `stopTransfer()`, `makeLetterboxdFiles()`. Помечена `@Observable`, поэтому SwiftUI сам перерисовывает экраны, когда меняется любое свойство, которое они читали (примерно как `reactive()` во Vue или MobX). |
-| `Language.swift` | Язык интерфейса: русский, если он первый из двух в настройках iPhone (или выбран в **Настройки → Rerate → Язык**), иначе английский. `tr("по-русски", "in English")` возвращает нужный из двух текстов: оба варианта лежат прямо в коде экрана, рядом. |
-| `Words.swift` | Склонения на обоих языках: «1 оценка, 3 оценки, 5 оценок», «1 rating, 5 ratings» — и фраза для тоста. |
+| `RerateApp.swift` | The entry point (`@main`). Creates the `AppModel` and hands it to every screen through `.environment` — like a store provider in React. |
+| `AppModel.swift` | State: the current step, direction, loaded file, progress, toast. Methods: `load(url)`, `startTransfer()`, `stopTransfer()`, `makeLetterboxdFiles()`. It’s marked `@Observable`, so SwiftUI redraws the screens whenever a property they read changes (roughly like `reactive()` in Vue, or MobX). |
+| `Language.swift` | The interface language: Russian if it comes first of the two in the iPhone’s languages (or is picked in **Settings → Rerate → Language**), English otherwise. `tr("по-русски", "in English")` returns the right one of the two texts: both versions sit right in the screen’s code, side by side. |
+| `Words.swift` | Plurals in both languages — “1 оценка, 3 оценки, 5 оценок”, “1 rating, 5 ratings” — and the toast phrase. |
 
 ### Model
 
-| Файл | За что отвечает |
+| File | What it does |
 |---|---|
-| `RatedTitle.swift` | `RatedTitle` — одна оценка, откуда бы она ни пришла: название, год, оценка, ID IMDb или ссылка Letterboxd, тип (фильм, сериал, прочее). `Rating` хранит оценку в шкале IMDb 1–10 и умеет показывать её звёздами: `Rating(stars: 3.5)` → 7, `starsText` → «★★★½». Неправильную оценку (3.3 звезды, 11 из 10) создать нельзя: инициализатор вернёт `nil`. |
+| `RatedTitle.swift` | `RatedTitle` is one rating, wherever it came from: title, year, rating, IMDb ID or Letterboxd link, kind (film, TV show, other). `Rating` keeps the rating on IMDb’s 1–10 scale and can show it as stars: `Rating(stars: 3.5)` → 7, `starsText` → “★★★½”. An invalid rating (3.3 stars, 11 out of 10) can’t be created: the initializer returns `nil`. |
 
 ### Import
 
-| Файл | За что отвечает |
+| File | What it does |
 |---|---|
-| `CSV.swift` | Парсер CSV по RFC 4180: кавычки, запятые и переносы строк внутри полей, `""`. Идёт по unicode-скалярам, а не по символам: в Swift `"\r\n"` — это один символ, и наивный разбор на нём ломается. |
-| `ZipArchive.swift` | Минимальное чтение ZIP, ровно столько, сколько нужно для экспорта Letterboxd. Находит в конце файла оглавление архива, а распаковку отдаёт системному фреймворку `Compression`. Без сторонних библиотек. |
-| `ExportReader.swift` | По заголовкам CSV понимает, чей это экспорт (`Const` + `Your Rating` — IMDb, `Letterboxd URI` + `Rating` — Letterboxd), и превращает строки в `[RatedTitle]`. Из ZIP берёт `ratings.csv`, папки `deleted/` и `orphaned/` пропускает. Ошибки отдаёт как `ReadError` с текстом, который можно сразу показать человеку. |
-| `LetterboxdImportFile.swift` | Собирает CSV для импорта в Letterboxd: `imdbID,Title,Year,Rating`. Если файл вылезает за лимит Letterboxd в 1 МБ, режет его на части, и у каждой части свой заголовок. |
+| `CSV.swift` | An RFC 4180 CSV parser: quotes, commas and line breaks inside fields, `""`. It walks Unicode scalars rather than characters: in Swift `"\r\n"` is a single character, and naive parsing breaks on it. |
+| `ZipArchive.swift` | Minimal ZIP reading, exactly as much as Letterboxd’s export needs. It finds the archive’s directory at the end of the file and leaves decompression to the system `Compression` framework. No third-party libraries. |
+| `ExportReader.swift` | Tells from the CSV headers whose export it is (`Const` + `Your Rating` — IMDb, `Letterboxd URI` + `Rating` — Letterboxd) and turns the rows into `[RatedTitle]`. From a ZIP it takes `ratings.csv` and skips the `deleted/` and `orphaned/` folders. Errors come back as `ReadError` with a message that can be shown to a person as is. |
+| `LetterboxdImportFile.swift` | Builds the CSV for Letterboxd’s import: `imdbID,Title,Year,Rating`. TV shows carry only the IMDb ID, no title or year: otherwise Letterboxd, not knowing the ID, swaps in a film with a similar title. If the file goes over Letterboxd’s 1 MB limit, it’s split into parts, each with its own header. |
 
 ### Services
 
-| Файл | За что отвечает |
+| File | What it does |
 |---|---|
-| `TransferEngine.swift` | Сердце переноса Letterboxd → IMDb. Три фазы: найти ID IMDb для каждого фильма → прочитать оценки, которые уже стоят на IMDb → поставить недостающие. Возвращает `TransferReport`: что перенесено, что совпало, что оставили, что не нашли. |
-| `LetterboxdResolver.swift` | Превращает ссылку `https://boxd.it/…` в ID IMDb. На каждой странице фильма Letterboxd есть кнопка «IMDb»: страница читается потоком и обрывается, как только ссылка найдена. Найденные ID кешируются в `UserDefaults` (аналог `localStorage`), так что повторный запуск не ходит в сеть. |
-| `IMDbSearch.swift` | Публичные подсказки поиска IMDb (выпадающий список под строкой поиска на сайте). Нужны в двух местах: запасной путь, если страница Letterboxd не открылась, и постеры для тоста. Совпадение засчитывается, только если название совпало точно, а год — с точностью ±1. |
-| `IMDbSession.swift` | Самая хитрая часть, про неё отдельный раздел ниже. Держит невидимый `WKWebView` с открытым imdb.com и отправляет GraphQL-запросы изнутри этой страницы. |
-| `Retry.swift` | `withRetry` — повтор с паузой 1 → 2 → 4 секунды, но только для временных ошибок: 429, 5xx, обрыв сети. На «вы не вошли» или 404 повторять бессмысленно. |
+| `TransferEngine.swift` | The heart of the Letterboxd → IMDb transfer. Three phases: find the IMDb ID of every film → read the ratings already on IMDb → add the missing ones. Returns a `TransferReport`: what was moved, what matched, what was kept, what wasn’t found. |
+| `LetterboxdResolver.swift` | Turns a `https://boxd.it/…` link into an IMDb ID. Every Letterboxd film page has an “IMDb” button: the page is read as a stream and cut off as soon as the link turns up. Found IDs are cached in `UserDefaults` (the equivalent of `localStorage`), so a second run doesn’t hit the network. |
+| `IMDbSearch.swift` | IMDb’s public search suggestions (the dropdown under the site’s search box). Used in two places: the fallback when a Letterboxd page doesn’t open, and posters for the toast. A match only counts if the title is exactly the same and the year is within ±1. |
+| `IMDbSession.swift` | The trickiest part, with its own section below. Keeps an invisible `WKWebView` with imdb.com open and sends GraphQL requests from inside that page. |
+| `Retry.swift` | `withRetry` — retries with a 1 → 2 → 4 second pause, but only for temporary errors: 429, 5xx, a dropped connection. There’s no point retrying “you’re not signed in” or a 404. |
 
 ### UI
 
-| Файл | За что отвечает |
+| File | What it does |
 |---|---|
-| `RootView.swift` | Весь экран: фон, карточка текущего шага, тост снизу и тот самый невидимый веб-вью IMDb (1×1 пиксель, чтобы iOS считала страницу живой). |
-| `Theme.swift` | Палитра (светлая и тёмная тема) и стили кнопок: тёмная «Далее», контурная «Остановить», ссылка «Назад». |
-| `Components.swift` | Кирпичики: `Card` с точками шагов и декоративной полосой сзади, `Heading`, `Subtitle` (умеет markdown-ссылки), `Note`, `Footer`, квадратный чекбокс `OptionRow`, `ToastView` с постерами. |
-| `Steps/DirectionStep.swift` | Шаг 1: куда переносим. |
-| `Steps/FileStep.swift` | Шаг 2: выбор файла через системное окно «Файлы» (`.fileImporter`). |
-| `Steps/ReviewStep.swift` | Шаг 3: список «название · ★★★½ → 7», галочки. |
-| `Steps/TransferStep.swift` | Шаг 4 для Letterboxd → IMDb: прогресс, «войдите в IMDb», ошибка, итоговый отчёт с раскрывающимися списками. |
-| `Steps/ExportStep.swift` | Шаг 4 для IMDb → Letterboxd: готовые файлы и кнопка «Сохранить» (системное окно «Поделиться»). |
-| `IMDbSignInSheet.swift` | Страница входа imdb.com во всплывающем окне. Сама замечает, что вход прошёл, и продолжает перенос. |
+| `RootView.swift` | The whole screen: the background, the current step’s card, the toast at the bottom, and that invisible IMDb web view (1×1 pixel, so iOS treats the page as alive). |
+| `Theme.swift` | The palette (light and dark) and button styles: the dark “Next”, the outlined “Stop”, the “Back” link. |
+| `Components.swift` | Building blocks: `Card` with the step dots and the decorative band behind it, `Heading`, `Subtitle` (handles markdown links), `Note`, `Footer`, the square checkbox `OptionRow`, `ToastView` with posters. |
+| `SafariExtensionSheet.swift` | How to turn on the Safari extension that comes with the app. |
+| `Steps/DirectionStep.swift` | Step 1: which way the ratings go. |
+| `Steps/FileStep.swift` | Step 2: picking the file in the system Files window (`.fileImporter`). |
+| `Steps/ReviewStep.swift` | Step 3: the list “title · ★★★½ → 7”, checkboxes. |
+| `Steps/TransferStep.swift` | Step 4 for Letterboxd → IMDb: progress, “sign in to IMDb”, errors, the final report with expandable lists. |
+| `Steps/ExportStep.swift` | Step 4 for IMDb → Letterboxd: the ready files and a “Save” button (the system Share sheet). |
+| `IMDbSignInSheet.swift` | imdb.com’s sign-in page in a sheet. Notices by itself when sign-in is done and carries on with the transfer. |
 
-### Тесты (`ios/RerateTests/`)
+### Tests (`ios/RerateTests/`)
 
-`ImportTests.swift` проверяет разбор CSV, ZIP и обоих экспортов. `TransferTests.swift` проверяет движок переноса с поддельными IMDb и Letterboxd: что пропускается, что повторяется, что происходит при потере входа и при отмене. Сеть в тестах не участвует. Используется Swift Testing (`@Test`, `#expect`) — по духу это Jest.
+`ImportTests.swift` checks parsing of CSV, ZIP and both exports, and the Letterboxd import file. `TransferTests.swift` checks the transfer engine against fake IMDb and Letterboxd: what gets skipped, what gets retried, what happens when the sign-in is lost and on cancel. `LanguageTests.swift` checks the language choice, plurals and that the app ships both languages. No network is involved. They use Swift Testing (`@Test`, `#expect`) — Jest-like in spirit.
 
-## Как проходит перенос Letterboxd → IMDb
+## How a Letterboxd → IMDb transfer goes
 
-1. **Выбор файла.** `FileStep` открывает системное окно «Файлы». Выбранный файл уходит в `AppModel.load(url)`, а та разбирает его в фоне (`Task.detached`), чтобы интерфейс не подвисал на большом архиве: `ExportReader` → `ZipArchive` → `CSV` → `[RatedTitle]`. Если вы выбрали экспорт «не того» сайта, модель сама переключает направление и показывает тост.
+1. **Picking the file.** `FileStep` opens the system Files window. The chosen file goes to `AppModel.load(url)`, which parses it in the background (`Task.detached`) so the interface doesn’t freeze on a big archive: `ExportReader` → `ZipArchive` → `CSV` → `[RatedTitle]`. If you picked the “wrong” site’s export, the model flips the direction itself and shows a toast.
 
-2. **«Перенести».** `ReviewStep` вызывает `AppModel.startTransfer()`. Модель запускает `Task` (что-то вроде промиса, который можно отменить) и первым делом проверяет вход: `IMDbSession.checkSignedIn()`. Если входа нет, на экране появляется «Войдите в IMDb», а после входа перенос начинается заново.
+2. **“Move ratings”.** `ReviewStep` calls `AppModel.startTransfer()`. The model starts a `Task` (something like a promise you can cancel) and first checks the sign-in: `IMDbSession.checkSignedIn()`. If you aren’t signed in, “Sign in to IMDb” appears, and after signing in the transfer starts over.
 
-3. **Фаза 1, поиск ID.** `TransferEngine` гоняет `LetterboxdResolver` по всем фильмам, по четыре одновременно. Для этого используется `withThrowingTaskGroup` — по сути пул промисов: запускаем четыре, как только один закончился, запускаем следующий. Если на Letterboxd два фильма указывают на один и тот же ID IMDb, побеждает тот, что ниже в файле.
+3. **Phase 1, finding IDs.** `TransferEngine` runs `LetterboxdResolver` over every film, four at a time. That’s `withThrowingTaskGroup` — essentially a promise pool: start four, and as soon as one finishes, start the next. If two Letterboxd films point to the same IMDb ID, the one further down the file wins.
 
-4. **Фаза 2, сверка.** Текущие оценки на IMDb читаются пачками по 25. Одинаковые идут в «уже совпадали», разные — в «оставили», если стоит галочка.
+4. **Phase 2, comparing.** The current IMDb ratings are read in batches of 25. Identical ones go to “Already matched”, different ones to “Kept” if the checkbox is on.
 
-5. **Фаза 3, оценки.** Остаток ставится по два одновременно с короткой паузой, чтобы не злить IMDb. Временные ошибки повторяются через `withRetry`. Если IMDb ответил «вы не вошли», перенос останавливается целиком: нет смысла получить ту же ошибку на всех оставшихся фильмах.
+5. **Phase 3, rating.** The rest are set two at a time with a short pause, so IMDb doesn’t get annoyed. Temporary errors are retried through `withRetry`. If IMDb answers “you’re not signed in”, the whole transfer stops: there’s no point getting the same error for every remaining film.
 
-6. **Отчёт.** `TransferReport` попадает в модель, `TransferStep` рисует итог, а тост показывает пару названий и три постера.
+6. **The report.** `TransferReport` reaches the model, `TransferStep` draws the summary, and the toast shows a couple of titles and three posters.
 
-Кнопка «Остановить» просто отменяет `Task`. Движок замечает отмену между шагами (`Task.checkCancellation()`) и возвращает то, что успел сделать, с пометкой `stopped`. Повторный запуск безопасен: всё, что уже стоит на IMDb, попадёт в «уже совпадали».
+The “Stop” button simply cancels the `Task`. The engine notices the cancellation between steps (`Task.checkCancellation()`) and returns what it got done, marked `stopped`. Running it again is safe: everything already on IMDb lands in “Already matched”.
 
-## Почему IMDb — через веб-вью
+## Why IMDb goes through a web view
 
-У IMDb нет API, чтобы ставить оценки, и нет импорта. Сайт делает это GraphQL-мутацией `rateTitle` на `api.graphql.imdb.com`, а авторизация держится на куках браузера.
+IMDb has no API for setting ratings and no import. The site does it with the `rateTitle` GraphQL mutation on `api.graphql.imdb.com`, and authentication rides on the browser’s cookies.
 
-Повторять это из `URLSession` с переписанными куками ненадёжно: у IMDb стоит защита от ботов, которая смотрит не только на куки. Поэтому приложение делает то же, что сам сайт:
+Repeating that from `URLSession` with copied cookies is unreliable: IMDb has bot protection that looks at more than cookies. So the app does what the site itself does:
 
 ```
 IMDbSignInSheet                        IMDbSession
-WKWebView со страницей входа           невидимый WKWebView с imdb.com
+WKWebView with the sign-in page        invisible WKWebView with imdb.com
         │                                        │
-        └──── общее хранилище кук (.default) ────┘
+        └───── shared cookie store (.default) ───┘
                                                  │
                    callAsyncJavaScript: fetch('https://api.graphql.imdb.com/', …)
                                                  │
-                         запрос уходит со страницы imdb.com с вашими куками
+                      the request leaves an imdb.com page, with your cookies
 ```
 
-- Вход — это настоящая страница imdb.com в `WKWebView`. Пароль видит только IMDb, приложению достаются куки, которые хранятся в общем хранилище `WKWebsiteDataStore.default()` и переживают перезапуск.
-- `IMDbSession` держит второй, невидимый `WKWebView` с главной imdb.com и через `callAsyncJavaScript` выполняет внутри неё небольшой кусок JS с `fetch`. Для IMDb это ничем не отличается от нажатия кнопки Rate.
-- JS выполняется в отдельном «мире» (`.defaultClient`): у него та же страница, тот же origin и те же куки, но скрипты сайта его не видят и не могут ему помешать. Это аналог content script в расширениях.
-- Ответ разбирает `IMDbSession.interpret`: превращает его в данные или в одну из ошибок `IMDbError` (`signedOut`, `busy`, `network`, `rejected`).
+- Signing in happens on the real imdb.com page in a `WKWebView`. Only IMDb sees the password; the app ends up with cookies, which live in the shared `WKWebsiteDataStore.default()` store and survive restarts.
+- `IMDbSession` keeps a second, invisible `WKWebView` with imdb.com’s home page and uses `callAsyncJavaScript` to run a small piece of JS with `fetch` inside it. To IMDb this is no different from pressing the Rate button.
+- The JS runs in a separate “world” (`.defaultClient`): same page, same origin, same cookies, but the site’s own scripts can’t see it or get in its way. It’s the equivalent of a content script in extensions.
+- `IMDbSession.interpret` parses the answer into data or one of the `IMDbError` errors (`signedOut`, `busy`, `network`, `rejected`).
 
-Если IMDb однажды поменяет запрос, чинить нужно в `IMDbSession.swift`: строки `rateMutation`, `myRatingsQuery` и `fetchScript`. Новый формат проще всего подсмотреть так: на компьютере открыть imdb.com, DevTools → Network, поставить любую оценку и найти запрос к `graphql`.
+If IMDb ever changes the request, the fix goes in `IMDbSession.swift`: the `rateMutation`, `myRatingsQuery` and `fetchScript` strings. The easiest way to see the new format: open imdb.com on a computer, DevTools → Network, rate anything, and find the request to `graphql`.
 
-## Swift в двух словах, если ты из JS
+## Swift in a nutshell, if you come from JS
 
-| Swift | Примерно как в JS |
+| Swift | Roughly in JS |
 |---|---|
-| `async` / `await` | то же самое |
-| `Task { … }` | запущенный промис, который можно отменить (`task.cancel()`) |
-| `withThrowingTaskGroup` | `Promise.all` с ограничением параллельности |
-| `actor` | объект, к которому код обращается строго по очереди: два запроса не испортят кеш одновременно |
-| `@MainActor` | «этот код выполняется в главном потоке» — там же, где интерфейс |
-| `@Observable` | реактивный стор |
-| `struct` | значение, копируется при присваивании (как если бы объекты в JS всегда клонировались) |
-| `String?` | `string \| null`, только компилятор не даст забыть про `null` |
-| `guard … else { return }` | ранний выход: `if (!…) return` |
-| `#expect(…)` | `expect(…)` из Jest |
+| `async` / `await` | the same |
+| `Task { … }` | a running promise you can cancel (`task.cancel()`) |
+| `withThrowingTaskGroup` | `Promise.all` with a concurrency limit |
+| `actor` | an object code talks to strictly one at a time: two requests can’t corrupt a cache at once |
+| `@MainActor` | “this code runs on the main thread” — where the interface lives |
+| `@Observable` | a reactive store |
+| `struct` | a value, copied on assignment (as if JS objects were always cloned) |
+| `String?` | `string \| null`, except the compiler won’t let you forget the `null` |
+| `guard … else { return }` | an early exit: `if (!…) return` |
+| `#expect(…)` | `expect(…)` from Jest |

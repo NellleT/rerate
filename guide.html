@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en" data-title-ru="Гайд: как перенести оценки — Rerate" data-title-en="Guide: how to move your ratings — Rerate">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guide: how to move your ratings — Rerate</title>
+  <meta name="description" content="Step by step: export your ratings from IMDb or Letterboxd and move them to the other site with Rerate.">
+  <meta property="og:title" content="Rerate — guide">
+  <meta property="og:description" content="Step by step: move your film ratings between Letterboxd and IMDb.">
+  <meta property="og:image" content="https://nelllet.github.io/rerate/icons/128.png">
+  <link rel="icon" href="icons/32.png">
+  <link rel="apple-touch-icon" href="icons/128.png">
+  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="site.css">
+  <script src="lang.js"></script>
+</head>
+<body class="site">
+  <header class="s-wrap s-header">
+    <a class="s-logo" href="./">
+      <span class="s-logo-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14M15 4l4 4-4 4"/><path d="M19 16H5M9 12l-4 4 4 4"/></svg></span>
+      Rerate
+    </a>
+    <nav class="s-nav">
+      <a href="guide.html" aria-current="page"><span class="only" lang="ru">Гайд</span><span class="only" lang="en">Guide</span></a>
+      <a href="https://github.com/NellleT/rerate">GitHub</a>
+      <div class="s-lang" role="group" aria-label="Язык / Language">
+        <button type="button" data-set-lang="ru" aria-pressed="false">RU</button>
+        <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="s-article">
+    <h1 class="only" lang="ru">Как перенести оценки</h1>
+    <h1 class="only" lang="en">How to move your ratings</h1>
+    <p class="only" lang="ru">Rerate переносит оценки фильмов и сериалов между Letterboxd и IMDb в обе стороны. Оценка на Letterboxd умножается на два — получается оценка на IMDb, обратно — делится. Половинки звёзд ложатся ровно на нечётные баллы, так что ничего не округляется.</p>
+    <p class="only" lang="en">Rerate moves film and TV ratings between Letterboxd and IMDb, both ways. A Letterboxd rating times two is the IMDb rating, and back the other way it’s halved. Half stars land exactly on the odd numbers, so nothing gets rounded.</p>
+
+    <nav class="s-toc">
+      <strong class="only" lang="ru">На этой странице</strong>
+      <strong class="only" lang="en">On this page</strong>
+      <ol>
+        <li><a href="#imdb-to-letterboxd">IMDb → Letterboxd</a></li>
+        <li><a href="#letterboxd-to-imdb">Letterboxd → IMDb</a></li>
+        <li><a href="#scale"><span class="only" lang="ru">Шкала</span><span class="only" lang="en">The scale</span></a></li>
+        <li><a href="#faq"><span class="only" lang="ru">Вопросы</span><span class="only" lang="en">Questions</span></a></li>
+      </ol>
+    </nav>
+
+    <h2 id="imdb-to-letterboxd">IMDb → Letterboxd</h2>
+    <div class="only" lang="ru">
+      <p>Ничего ставить не нужно: Rerate превращает экспорт IMDb в файл, который Letterboxd умеет импортировать сам.</p>
+      <ol class="s-steps">
+        <li><strong>Выгрузите оценки с IMDb.</strong> Откройте <a href="https://www.imdb.com/list/ratings/">Your ratings</a> и нажмите Export — если кнопки не видно, она в меню «⋯». Через минуту файл появится на странице <a href="https://www.imdb.com/exports/">Exports</a> — скачайте CSV. На iPhone он сохранится в Файлы → Загрузки.</li>
+        <li><strong>Откройте <a href="app.html">Rerate</a></strong>, выберите «Из IMDb в Letterboxd» и укажите этот CSV.</li>
+        <li><strong>Проверьте список.</strong> Каждая оценка делится на 2: 7 → ★★★½. Фильмы и сериалы можно включать отдельно, эпизоды и игры пропускаются — на Letterboxd их нет.</li>
+        <li><strong>Сохраните файл.</strong> У Letterboxd лимит 1 МБ на файл, поэтому большая коллекция разделится на несколько частей.</li>
+        <li><strong>Загрузите его на <a href="https://letterboxd.com/import/">letterboxd.com/import</a>.</strong> Letterboxd покажет, что нашёл, и только потом сохранит. Пролистайте этот список: импорт нельзя отменить.</li>
+      </ol>
+      <p class="s-callout"><strong>Про сериалы.</strong> На Letterboxd есть фильмы и мини-сериалы, но далеко не все длинные сериалы. Rerate отправляет сериалы только по ID IMDb: если Letterboxd его не знает, он честно покажет «не найдено», а не подставит фильм с похожим названием.</p>
+    </div>
+    <div class="only" lang="en">
+      <p>Nothing to install: Rerate turns your IMDb export into a file Letterboxd’s own importer understands.</p>
+      <ol class="s-steps">
+        <li><strong>Export your ratings from IMDb.</strong> Open <a href="https://www.imdb.com/list/ratings/">Your ratings</a> and choose Export — if you don’t see it, it’s in the “⋯” menu. A minute later the file shows up on the <a href="https://www.imdb.com/exports/">Exports</a> page — download the CSV. On iPhone it goes to Files → Downloads.</li>
+        <li><strong>Open <a href="app.html">Rerate</a></strong>, choose “From IMDb to Letterboxd” and pick that CSV.</li>
+        <li><strong>Check the list.</strong> Every rating is halved: 7 → ★★★½. Films and TV shows can be switched on separately; episodes and games are skipped — Letterboxd doesn’t have them.</li>
+        <li><strong>Save the file.</strong> Letterboxd takes files up to 1 MB, so a big collection is split into a few parts.</li>
+        <li><strong>Upload it at <a href="https://letterboxd.com/import/">letterboxd.com/import</a>.</strong> Letterboxd shows what it matched before saving anything. Scroll through that list: an import can’t be undone.</li>
+      </ol>
+      <p class="s-callout"><strong>About TV shows.</strong> Letterboxd has films and miniseries, but far from every long-running show. Rerate sends TV shows by IMDb ID only: if Letterboxd doesn’t know one, it says “not found” instead of swapping in a film with a similar title.</p>
+    </div>
+
+    <h2 id="letterboxd-to-imdb">Letterboxd → IMDb</h2>
+    <div class="only" lang="ru">
+      <p>У IMDb нет ни импорта, ни открытого API для записи, поэтому оценки ставятся прямо на imdb.com — тем же запросом, что отправляет кнопка Rate, от вашего аккаунта. Это делает юзерскрипт.</p>
+      <ol class="s-steps">
+        <li><strong>Выгрузите оценки с Letterboxd.</strong> Откройте <a href="https://letterboxd.com/settings/data/">Settings → Data</a> и нажмите Export your data. Подойдёт весь ZIP-архив или ratings.csv из него.</li>
+        <li><strong>Поставьте юзерскрипт</strong> — это пара минут, <a href="./#install">вот как</a>. Один раз.</li>
+        <li><strong>Войдите на imdb.com</strong> в том же браузере, если ещё не вошли.</li>
+        <li><strong>Откройте <a href="https://www.imdb.com/#rerate">imdb.com</a></strong> и нажмите ⇄ справа внизу. Выберите «Из Letterboxd в IMDb», укажите экспорт и проверьте список: каждая оценка умножается на 2, ★★★½ → 7.</li>
+        <li><strong>Нажмите «Перенести».</strong> Rerate найдёт фильмы на IMDb, сверит их с вашими оценками и поставит недостающие. Пока идёт перенос, не уходите с вкладки.</li>
+      </ol>
+      <h3>Что значит итог</h3>
+      <ul>
+        <li><strong>Перенесено</strong> — оценка поставлена.</li>
+        <li><strong>Уже совпадали</strong> — на IMDb стояла такая же, трогать нечего.</li>
+        <li><strong>Оставили как на IMDb</strong> — там стояла другая оценка. Галочка «Не перезаписывать оценки IMDb» включена по умолчанию; снимите её, если главной должна быть оценка с Letterboxd.</li>
+        <li><strong>Не нашли на IMDb</strong> и <strong>Не удалось поставить</strong> — нажмите на название, чтобы оценить вручную.</li>
+      </ul>
+      <p class="s-callout">Перенос можно остановить в любой момент. Повторный запуск пропустит всё, что уже совпадает, — так что запускать заново безопасно.</p>
+    </div>
+    <div class="only" lang="en">
+      <p>IMDb has no import and no public API for writing ratings, so they’re added right on imdb.com — with the same request its Rate button sends, from your own account. A userscript does that.</p>
+      <ol class="s-steps">
+        <li><strong>Export your ratings from Letterboxd.</strong> Open <a href="https://letterboxd.com/settings/data/">Settings → Data</a> and choose Export your data. The whole ZIP works, or just ratings.csv from it.</li>
+        <li><strong>Install the userscript</strong> — two minutes, <a href="./#install">here’s how</a>. Once.</li>
+        <li><strong>Sign in to imdb.com</strong> in the same browser, if you aren’t already.</li>
+        <li><strong>Open <a href="https://www.imdb.com/#rerate">imdb.com</a></strong> and tap ⇄ in the bottom right corner. Choose “From Letterboxd to IMDb”, pick your export and check the list: every rating is doubled, ★★★½ → 7.</li>
+        <li><strong>Tap “Move ratings”.</strong> Rerate finds the films on IMDb, compares them with your ratings and adds the missing ones. Stay on the tab until it’s done.</li>
+      </ol>
+      <h3>What the summary means</h3>
+      <ul>
+        <li><strong>Moved</strong> — the rating is in.</li>
+        <li><strong>Already matched</strong> — IMDb had the same one, nothing to change.</li>
+        <li><strong>Kept as on IMDb</strong> — IMDb had a different rating. “Don’t overwrite IMDb ratings” is on by default; turn it off to let the Letterboxd rating win.</li>
+        <li><strong>Not found on IMDb</strong> and <strong>Couldn’t be set</strong> — open a title to rate it by hand.</li>
+      </ul>
+      <p class="s-callout">You can stop at any time. Running it again skips everything that already matches, so it’s safe to start over.</p>
+    </div>
+
+    <h2 id="scale"><span class="only" lang="ru">Шкала</span><span class="only" lang="en">The scale</span></h2>
+    <table class="s-table">
+      <thead>
+        <tr><th>Letterboxd</th><th>IMDb</th><th>Letterboxd</th><th>IMDb</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>½</td><td>1</td><td>★★★</td><td>6</td></tr>
+        <tr><td>★</td><td>2</td><td>★★★½</td><td>7</td></tr>
+        <tr><td>★½</td><td>3</td><td>★★★★</td><td>8</td></tr>
+        <tr><td>★★</td><td>4</td><td>★★★★½</td><td>9</td></tr>
+        <tr><td>★★½</td><td>5</td><td>★★★★★</td><td>10</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="faq"><span class="only" lang="ru">Вопросы</span><span class="only" lang="en">Questions</span></h2>
+    <div class="only" lang="ru">
+      <details>
+        <summary>Это безопасно? Куда уходят мои данные?</summary>
+        <p>Никуда: у Rerate нет сервера. Файлы читаются в вашем браузере, пароли он не видит — оценки на IMDb ставятся от аккаунта, в который вы уже вошли.</p>
+      </details>
+      <details>
+        <summary>Почему для IMDb нужен юзерскрипт, а для Letterboxd нет?</summary>
+        <p>Letterboxd умеет импортировать файлы, а IMDb — нет, и открытого API для записи у него тоже нет. Поставить оценку на IMDb можно только со страницы imdb.com, а сторонний сайт этого сделать не может.</p>
+      </details>
+      <details>
+        <summary>Можно ли отменить перенос?</summary>
+        <p>Импорт на Letterboxd отменить нельзя, поэтому проверяйте предпросмотр перед сохранением. На IMDb оценку можно убрать вручную на странице фильма.</p>
+      </details>
+      <details>
+        <summary>Есть приложение?</summary>
+        <p>Есть приложение для iPhone (ставится через Xcode), расширение для Safari внутри него и расширение для Chrome. Всё это — тот же код, <a href="https://github.com/NellleT/rerate/blob/main/README.ru.md">на GitHub</a>.</p>
+      </details>
+    </div>
+    <div class="only" lang="en">
+      <details>
+        <summary>Is it safe? Where does my data go?</summary>
+        <p>Nowhere: Rerate has no server. Files are read in your browser and it never sees a password — IMDb ratings go in from the account you’re already signed in to.</p>
+      </details>
+      <details>
+        <summary>Why does IMDb need a userscript and Letterboxd doesn’t?</summary>
+        <p>Letterboxd imports files and IMDb doesn’t, nor does it have a public API for writing ratings. A rating can only be added from a page on imdb.com, which another website can’t do.</p>
+      </details>
+      <details>
+        <summary>Can I undo a transfer?</summary>
+        <p>A Letterboxd import can’t be undone, so check the preview before saving. On IMDb, you can remove a rating by hand on the title’s page.</p>
+      </details>
+      <details>
+        <summary>Is there an app?</summary>
+        <p>There’s an iPhone app (installed with Xcode), a Safari extension inside it, and a Chrome extension. All the same code, <a href="https://github.com/NellleT/rerate#readme">on GitHub</a>.</p>
+      </details>
+    </div>
+  </main>
+
+  <footer class="s-wrap s-footer">
+    <span class="only" lang="ru">Rerate — открытый код, <a href="https://github.com/NellleT/rerate">GitHub</a></span>
+    <span class="only" lang="en">Rerate is open source — <a href="https://github.com/NellleT/rerate">GitHub</a></span>
+    <span class="only" lang="ru">Не связан с IMDb и Letterboxd.</span>
+    <span class="only" lang="en">Not affiliated with IMDb or Letterboxd.</span>
+  </footer>
+</body>
+</html>
